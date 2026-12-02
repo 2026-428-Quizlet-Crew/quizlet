@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
 import { type FlashcardDto, BaseDeck } from "@/shared/classes";
 import CardEditor from "./CardEditor";
@@ -135,6 +136,14 @@ const DeckForm = ({ existing }: DeckFormProps) => {
             {STORAGE_LOCATION_INFO[location].saveLabel}
           </button>
         ))}
+        {existing && (
+          <Link
+            href={`/decks/${existing.id}/manager`}
+            className={buttonStyles.secondary}
+          >
+            Custom Card Manager
+          </Link>
+        )}
         {existing && (
           <button
             type="button"
