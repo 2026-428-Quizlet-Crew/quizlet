@@ -13,7 +13,7 @@ import { buttonStyles } from "@/components/ui";
  *
  *  refactoring to display custom cards instead of definition cards will require an array of
  *  custom card types to be stored alongside the deck, and a way to display the name and description
- *  of each custom card type. See Ethan for details on this supposed array
+ *  of each custom card type. See Ethan for details.
  *
  *  Current implementation for demonstration purposes displays definition cards only, with
  *  the question in place of NAME and the answer in place of DESCRIPTION. The render calls for such
