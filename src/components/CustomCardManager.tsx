@@ -8,17 +8,27 @@ import { buttonStyles } from "@/components/ui";
 
 /**
  *  a custom card needs NAME, DESCRIPTION, LINK to code storage location
+ *
+ *  This page has 6 TODOs: 3 implementations and 3 refactors for the custom card interface
+ *
+ *  refactoring to display custom cards instead of definition cards will require an array of
+ *  custom card types to be stored alongside the deck, and a way to display the name and description
+ *  of each custom card type. See Ethan for details on this supposed array
+ *
+ *  Current implementation for demonstration purposes displays definition cards only, with
+ *  the question in place of NAME and the answer in place of DESCRIPTION. The render calls for such
+ *  will need to be replaced with the custom card's name and description once the refactor is complete.
+ *
  */
 
 /** Renders the selected cards and their question-answer content. */
 const CustomCardManager = ({ deck }: { deck: BaseDeck }) => {
   // Page currently only displays Definition cards
-
   // TODO: shift to filtering for Custom Cards, shift to displaying code as well
   const cards = deck.cards.filter((card) => card.type === CardType.Definition);
 
   const openCode = () => {
-    // TODO: Open the custom card's linked code.
+    // TODO: Open the custom card's linked code to be viewed by the user.
   };
   const downloadCustomTemplate = () => {
     // TODO: Download the custom card template.
@@ -61,12 +71,18 @@ const CustomCardManager = ({ deck }: { deck: BaseDeck }) => {
             >
               <div>
                 <h2 className="text-sm font-semibold text-slate-500">Name</h2>
+
+                {/* TODO: switch to displaying the custom cards's name */}
+
                 <div>{card.question.render()}</div>
               </div>
               <div>
                 <h2 className="text-sm font-semibold text-slate-500">
                   Description
                 </h2>
+
+                {/* TODO: switch to displaying the custom cards's description */}
+
                 <div>{card.answer.render()}</div>
               </div>
               <button
