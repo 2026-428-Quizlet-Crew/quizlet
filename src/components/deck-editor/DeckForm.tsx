@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useState } from "react";
 import { type FlashcardDto, BaseDeck } from "@/shared/classes";
 import CardEditor from "./CardEditor";
@@ -77,6 +76,11 @@ const DeckForm = ({ existing }: DeckFormProps) => {
     run(() => deleteDeck(existing));
   };
 
+  const openCustomCardManager = () => {
+    if (!existing) return;
+    router.push(`/decks/${existing.id}/manager`);
+  };
+
   return (
     <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
       <h1 className="text-2xl font-bold">
@@ -137,12 +141,13 @@ const DeckForm = ({ existing }: DeckFormProps) => {
           </button>
         ))}
         {existing && (
-          <Link
-            href={`/decks/${existing.id}/manager`}
+          <button
+            type="button"
+            onClick={openCustomCardManager}
             className={buttonStyles.secondary}
           >
             Custom Card Manager
-          </Link>
+          </button>
         )}
         {existing && (
           <button
