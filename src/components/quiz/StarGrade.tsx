@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import { STAR_RATINGS, type StarRating } from "@/shared/classes";
 
 interface StarGradeProps {
@@ -20,13 +20,9 @@ export const StarGrade = ({ stars, onChange }: StarGradeProps) => {
   return (
     <div className="flex items-center justify-center gap-3">
       <span id={labelId} className="text-sm text-slate-700">
-        How'd you do?
+        How&apos;d you do?
       </span>
-      <div
-        role="radiogroup"
-        aria-labelledby={labelId}
-        className="flex gap-1"
-      >
+      <div role="radiogroup" aria-labelledby={labelId} className="flex gap-1">
         {STAR_RATINGS.map((rating) => (
           <button
             key={rating}
