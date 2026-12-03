@@ -1,5 +1,5 @@
 const base =
-  "inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40";
 
 export const buttonStyles = {
   primary: `${base} bg-blue-600 text-white hover:bg-blue-700`,
