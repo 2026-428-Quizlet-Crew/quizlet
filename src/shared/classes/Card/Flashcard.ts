@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import type { Json } from "../../types/Json";
-import type { UUID } from "../../types/UUID";
+import type { Json } from "@/shared/types/Json";
+import type { UUID } from "@/shared/types/UUID";
 import type { CardTypeId, FlashcardData } from "./FlashcardData";
 import type { GradeResult } from "./GradeResult";
 import type { RenderContext } from "./RenderContext";
-import type { ValidationIssue } from "@/shared/classes";
+import type { ValidationIssue } from "@/shared/classes/Card/ValidationIssue";
 
 /**
  * One card, as the runners and the editor see it. Built-in cards implement this

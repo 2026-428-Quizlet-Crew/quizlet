@@ -1,4 +1,4 @@
-import type { CardContentDto } from "@/shared/classes";
+import type { CardContentDto } from "@/shared/classes/content/CardContentDto";
 
 import { Flashcard } from "./Flashcard";
 

@@ -1,7 +1,7 @@
 import type { Json } from "../../types/Json";
-import type { FlashcardData } from "@/shared/classes";
-import type { GradeResult } from "@/shared/classes";
-import type { ValidationIssue } from "@/shared/classes";
+import type { FlashcardData } from "@/shared/classes/Card/FlashcardData";
+import type { GradeResult } from "@/shared/classes/Card/GradeResult";
+import type { ValidationIssue } from "@/shared/classes/Card/ValidationIssue";
 import type { CardViewState } from "./CardViewState";
 
 /**

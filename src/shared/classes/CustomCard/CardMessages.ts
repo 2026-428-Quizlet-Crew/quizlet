@@ -1,5 +1,8 @@
 import type { Json } from "../../types/Json";
-import type { CardTypeId, FlashcardData } from "@/shared/classes";
+import type {
+  CardTypeId,
+  FlashcardData,
+} from "@/shared/classes/Card/FlashcardData";
 import type { CardViewState } from "./CardViewState";
 
 /**

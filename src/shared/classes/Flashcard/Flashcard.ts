@@ -1,5 +1,5 @@
 import type { CardContent } from "../content/CardContent";
-import type { CardContentDto } from "@/shared/classes";
+import type { CardContentDto } from "../content/CardContentDto";
 import { CardType } from "./CardType";
 import type { UUID } from "../../types/UUID";
 
