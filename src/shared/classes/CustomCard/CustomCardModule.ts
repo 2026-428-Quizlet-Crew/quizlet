@@ -28,7 +28,7 @@ export interface CustomCardModule<
     response: R,
   ): GradeResult | Promise<GradeResult>;
   validate(data: FlashcardDto<C, A>): ValidationIssue[];
-  migrate?(data: FlashcardDto, fromVersion: number): FlashcardDto<C, A>;
+  migrate?(data: FlashcardDto, fromVersion: string): FlashcardDto<C, A>;
 }
 
 /**

@@ -1,8 +1,8 @@
 import type { FlashcardDto } from "@/shared/types/Card/FlashcardDto";
 import { newId } from "../../types/UUID";
 import type { DeckPlacement } from "./DeckFileFormat";
-import { cardTypes } from "@/shared/classes/Cards/CardTypes";
-import { DeckDto } from "@/shared/classes/Deck/DeckInstance";
+import { cardFromStoredData } from "../Deck/cardFromStoredData";
+import type { DeckDto } from "@/shared/classes/Deck/DeckInstance";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -12,28 +12,22 @@ const validateCard = (
   where: string,
   errors: string[],
 ): FlashcardDto | null => {
-  // 1. determine that we have been given an object of some sort
   if (!isRecord(value)) {
     errors.push(`${where} is not an object.`);
     return null;
   }
 
-  // 2. extract the type from the object
-  let type: string;
   try {
-    type = String(value.cardType);
-    if (!(type in cardTypes)) {
-      errors.push(`${where} has an unknown type "${String(value.type)}".`);
-      return null;
-    }
-  } catch {
-    errors.push(`${where} does not declare a card type`);
+    // Imports never trust card identity, even if several cards share an id.
+    return cardFromStoredData({ ...value, id: newId() }, where).toDto();
+  } catch (error) {
+    errors.push(
+      error instanceof Error
+        ? error.message
+        : `${where} contains invalid card data.`,
+    );
     return null;
   }
-
-  // 3. turn the object into a DTO; using the extracted type to identify the right function to call. validateCard
-  // will return null on failure.
-  return cardTypes[type].validateCardData(value, where, errors);
 };
 
 /**
@@ -59,9 +53,11 @@ export const parseDeckDto = (
     return { deck: null, errors };
   }
 
-  const cards = value.cards.map((card: unknown, i) =>
-    validateCard(card, `${where}, card ${i + 1}`, errors),
-  );
+  const cards: FlashcardDto[] = [];
+  value.cards.forEach((card: unknown, i) => {
+    const dto = validateCard(card, `${where}, card ${i + 1}`, errors);
+    if (dto) cards.push(dto);
+  });
   if (errors.length > 0) return { deck: null, errors };
 
   const now = Date.now();
@@ -70,7 +66,7 @@ export const parseDeckDto = (
       ...placement,
       id: newId(),
       name,
-      cards: cards as FlashcardDto[],
+      cards,
       created_at: now,
       updated_at: now,
     },

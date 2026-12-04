@@ -20,7 +20,6 @@ const trueFalse: CustomCardModule<string, boolean, TrueFalseResponse> = {
     id: newId(),
     version: "1",
     question: "",
-    content: {},
     answer: true,
   }),
 
@@ -78,7 +77,7 @@ const createRuntime = (
         response,
         complete: module.isComplete(response),
       }),
-    setData: (data: never) => post({ type: "dataChanged", data }),
+    setData: (data) => post({ type: "dataChanged", data }),
     requestSubmit: () => post({ type: "submitRequested" }),
   });
 
@@ -201,7 +200,7 @@ describe("Custom card interfaces", () => {
 
   test("a failed request is answered with an error result", async () => {
     const { send, post } = setup();
-    await send({ type: "migrate", requestId: "3", data, fromVersion: 0 });
+    await send({ type: "migrate", requestId: "3", data, fromVersion: "0" });
 
     expect(post).toHaveBeenCalledWith({
       type: "result",

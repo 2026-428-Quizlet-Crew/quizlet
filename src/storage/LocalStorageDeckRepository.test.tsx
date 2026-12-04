@@ -33,6 +33,35 @@ const store = (cards: unknown[]) => {
 beforeEach(() => localStorage.clear());
 
 describe("LocalStorageDeckRepository hydration", () => {
+  test.each(["{", "", "null", "[]", "42"])(
+    "rejects corrupt collections without overwriting saved data: %j",
+    async (raw) => {
+      localStorage.setItem(key, raw);
+      const repository = new LocalStorageDeckRepository();
+      await expect(repository.list()).rejects.toThrow(
+        "stored data has been left unchanged",
+      );
+      const { DeckInstance } =
+        await import("@/shared/classes/Deck/DeckInstance");
+      const deck = DeckInstance.fromDto({
+        ...metadata,
+        storage: "local",
+        cards: [modernCard()],
+      });
+      await expect(repository.save(deck)).rejects.toThrow(
+        "stored data has been left unchanged",
+      );
+      await expect(repository.delete(metadata.id)).rejects.toThrow(
+        "stored data has been left unchanged",
+      );
+      expect(localStorage.getItem(key)).toBe(raw);
+    },
+  );
+
+  test("inherited object keys are not treated as saved decks", async () => {
+    expect(await new LocalStorageDeckRepository().get("toString")).toBeNull();
+  });
+
   test("loads both legacy built-ins and current cards without rewriting storage", async () => {
     const raw = store([legacyCard(), legacyCard("concept"), modernCard()]);
     const repository = new LocalStorageDeckRepository();

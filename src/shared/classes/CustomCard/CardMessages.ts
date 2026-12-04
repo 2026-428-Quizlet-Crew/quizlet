@@ -13,7 +13,7 @@ import type { CardViewState } from "./CardViewState";
 export type HostToCard =
   | { type: "render"; state: CardViewState }
   | { type: "createEmpty"; requestId: string }
-  | { type: "emptyResponse"; requestId: string; content: Json }
+  | { type: "emptyResponse"; requestId: string }
   | {
       type: "grade";
       requestId: string;
@@ -25,7 +25,7 @@ export type HostToCard =
       type: "migrate";
       requestId: string;
       data: FlashcardDto;
-      fromVersion: number;
+      fromVersion: string;
     };
 
 /**
@@ -33,7 +33,7 @@ export type HostToCard =
  * ignores anything not on this list.
  */
 export type CardToHost =
-  | { type: "ready"; cardType: CardTypeId; version: number }
+  | { type: "ready"; cardType: CardTypeId; version: string }
   | { type: "result"; requestId: string; ok: true; value: Json }
   | { type: "result"; requestId: string; ok: false; error: string }
   | { type: "responseChanged"; response: Json; complete: boolean }

@@ -13,7 +13,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <link rel="icon" type="image/svg+xml" href="q-plus-plus-logo.svg" />
+        <link rel="icon" type="image/svg+xml" href="/q-plus-plus-logo.svg" />
       </head>
       <body className="bg-slate-50 text-slate-900">{children}</body>
     </html>

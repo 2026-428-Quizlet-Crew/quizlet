@@ -23,6 +23,7 @@ export type CardTypeDefinition<
   readonly builtIn: boolean;
 
   createEmpty(): Promise<FlashcardDto<Q, A>>;
+  /** Accept incomplete editor drafts; validate() determines whether they can be saved. */
   fromDto(data: FlashcardDto<Q, A>): Flashcard<Q, A, R>;
   validateCardData(
     data: unknown,

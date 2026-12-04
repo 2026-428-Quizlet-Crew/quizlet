@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { type FlashcardDto, DeckInstance } from "@/shared/classes";
+import { useEffect, useRef, useState } from "react";
+import { DeckInstance } from "@/shared/classes/Deck/DeckInstance";
+import type { FlashcardDto } from "@/shared/types/Card/FlashcardDto";
 import CardEditor from "./CardEditor";
 import { DeckDraft, emptyCardDto } from "./DeckDraft";
 import { buttonStyles } from "@/components/ui";
@@ -16,9 +17,10 @@ import { useSaveDeck } from "@/hooks/useSaveDeck";
 import { useStorageLocations } from "@/hooks/useStorageLocations";
 
 interface DeckFormProps {
-  /** The deck being edited, or undefined when creating a new one. */
   existing?: DeckInstance;
 }
+const message = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
 
 const DeckForm = ({ existing }: DeckFormProps) => {
   const router = useRouter();
@@ -26,130 +28,238 @@ const DeckForm = ({ existing }: DeckFormProps) => {
   const locations = useStorageLocations();
   const saveDeck = useSaveDeck();
   const deleteDeck = useDeleteDeck();
-  const [draft, setDraft] = useState<DeckDraft>(() =>
-    existing ? DeckDraft.fromDeck(existing) : DeckDraft.empty(),
+  const [draft, setDraft] = useState<DeckDraft | null>(() =>
+    existing ? DeckDraft.fromDeck(existing) : null,
   );
   const [errors, setErrors] = useState<string[]>([]);
+  const [initialError, setInitialError] = useState<string | null>(null);
+  const [loadVersion, setLoadVersion] = useState(0);
   const [busy, setBusy] = useState(false);
+  const locked = useRef(false);
+  const leaving = useRef(false);
+  const navigateHome = () => {
+    router.push("/");
+    leaving.current = true;
+  };
 
-  const updateCard = (index: number, card: FlashcardDto) =>
-    setDraft((d) => ({ ...d, cards: d.cards.with(index, card) }));
-
-  const removeCard = (index: number) =>
-    setDraft((d) => ({ ...d, cards: d.cards.toSpliced(index, 1) }));
-
-  const addCard = () =>
-    setDraft((d) => ({ ...d, cards: [...d.cards, emptyCardDto()] }));
+  useEffect(() => {
+    if (existing) return;
+    let cancelled = false;
+    const initialize = async () => {
+      try {
+        const empty = await DeckDraft.empty();
+        if (!cancelled) setDraft(empty);
+      } catch (error) {
+        if (!cancelled) setInitialError(message(error));
+      }
+    };
+    void initialize();
+    return () => {
+      cancelled = true;
+    };
+  }, [existing, loadVersion]);
 
   const run = async (action: () => Promise<void>) => {
+    if (locked.current) return;
+    locked.current = true;
     setBusy(true);
+    setErrors([]);
     try {
       await action();
-      router.push("/");
     } catch (error) {
-      setErrors([error instanceof Error ? error.message : String(error)]);
-      setBusy(false);
+      setErrors([message(error)]);
+    } finally {
+      if (!leaving.current) {
+        locked.current = false;
+        setBusy(false);
+      }
     }
   };
 
-  const save = (storage: StorageLocation) => {
-    const problems = DeckDraft.validate(draft);
-    setErrors(problems);
-    if (problems.length > 0) return;
-
-    const changes = {
-      name: draft.name.trim(),
-      cards: DeckDraft.toCards(draft),
-    };
-    const deck = existing
-      ? existing.update({ ...changes, storage })
-      : DeckInstance.create({
-          ...changes,
-          storage,
-          belongs_to: user?.id ?? null,
-        });
-
-    run(() => saveDeck(deck, existing?.storage));
+  const updateCard = (original: FlashcardDto, next: FlashcardDto) => {
+    if (locked.current) return;
+    setDraft(
+      (current) =>
+        current && {
+          ...current,
+          cards: current.cards.map((card) =>
+            card.id === original.id &&
+            card.cardType === original.cardType &&
+            card.version === original.version
+              ? {
+                  ...next,
+                  id: original.id,
+                  cardType: original.cardType,
+                  version: original.version,
+                }
+              : card,
+          ),
+        },
+    );
   };
-
+  const removeCard = (id: string) => {
+    if (locked.current) return;
+    setDraft(
+      (current) =>
+        current && {
+          ...current,
+          cards: current.cards.filter((card) => card.id !== id),
+        },
+    );
+  };
+  const addCard = () =>
+    run(async () => {
+      const card = await emptyCardDto();
+      setDraft(
+        (current) => current && { ...current, cards: [...current.cards, card] },
+      );
+    });
+  const changeType = (original: FlashcardDto, type: string) =>
+    run(async () => {
+      const replacement = await DeckDraft.changeType(original, type);
+      setDraft(
+        (current) =>
+          current && {
+            ...current,
+            cards: current.cards.map((card) =>
+              card.id === original.id ? replacement : card,
+            ),
+          },
+      );
+    });
+  const save = (storage: StorageLocation) =>
+    run(async () => {
+      if (!draft) return;
+      const cards = DeckDraft.toCards(draft);
+      const problems = await DeckDraft.validate(draft, cards);
+      if (problems.length > 0) {
+        setErrors(problems);
+        return;
+      }
+      const changes = { name: draft.name.trim(), cards };
+      const deck = existing
+        ? existing.update({ ...changes, storage })
+        : DeckInstance.create({
+            ...changes,
+            storage,
+            belongs_to: user?.id ?? null,
+          });
+      await saveDeck(deck, existing?.storage);
+      navigateHome();
+    });
   const remove = () => {
-    if (!existing) return;
-    if (!window.confirm(`Delete "${existing.name}"? This can't be undone.`)) {
+    if (
+      !existing ||
+      !window.confirm(`Delete "${existing.name}"? This can't be undone.`)
+    )
       return;
-    }
-    run(() => deleteDeck(existing));
+    void run(async () => {
+      await deleteDeck(existing);
+      navigateHome();
+    });
   };
+
+  if (!draft)
+    return initialError ? (
+      <div role="alert">
+        Could not prepare deck: {initialError}.
+        <button
+          type="button"
+          className={buttonStyles.secondary}
+          onClick={() => {
+            setInitialError(null);
+            setLoadVersion((version) => version + 1);
+          }}
+        >
+          Try again
+        </button>
+      </div>
+    ) : (
+      <p role="status">Preparing deck…</p>
+    );
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
-      <h1 className="text-2xl font-bold">
-        {existing ? "Edit deck" : "Create a deck"}
-      </h1>
-
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Deck name</span>
-        <input
-          className="rounded-md border border-slate-300 bg-white px-3 py-2"
-          value={draft.name}
-          onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-          placeholder="e.g. Biology chapter 3"
-        />
-      </label>
-
-      <ol className="flex flex-col gap-4">
-        {draft.cards.map((card, i) => (
-          <CardEditor
-            key={card.id}
-            index={i}
-            card={card}
-            onChange={(updated) => updateCard(i, updated)}
-            onRemove={() => removeCard(i)}
-          />
-        ))}
-      </ol>
-
-      <button
-        type="button"
-        onClick={addCard}
-        className={buttonStyles.secondary}
+    <form onSubmit={(event) => event.preventDefault()}>
+      <fieldset
+        disabled={busy}
+        className="flex min-w-0 flex-col gap-6 border-0 p-0"
+        aria-busy={busy}
       >
-        + Add card
-      </button>
-
-      {errors.length > 0 && (
-        <ul
-          role="alert"
-          className="list-inside list-disc rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-        >
-          {errors.map((error) => (
-            <li key={error}>{error}</li>
+        <h1 className="text-2xl font-bold">
+          {existing ? "Edit deck" : "Create a deck"}
+        </h1>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-medium">Deck name</span>
+          <input
+            className="rounded-md border border-slate-300 bg-white px-3 py-2"
+            value={draft.name}
+            onChange={(event) => {
+              if (!locked.current)
+                setDraft(
+                  (current) =>
+                    current && { ...current, name: event.target.value },
+                );
+            }}
+            placeholder="e.g. Biology chapter 3"
+          />
+        </label>
+        <ol className="flex flex-col gap-4">
+          {draft.cards.map((card, index) => (
+            <CardEditor
+              key={`${card.id}:${card.cardType}`}
+              index={index}
+              card={card}
+              onChange={(next) => updateCard(card, next)}
+              onTypeChange={(type) => {
+                void changeType(card, type);
+              }}
+              onRemove={() => removeCard(card.id)}
+            />
           ))}
-        </ul>
-      )}
-
-      <div className="flex flex-wrap items-center gap-2">
-        {locations.map((location) => (
-          <button
-            key={location}
-            type="button"
-            disabled={busy}
-            onClick={() => save(location)}
-            className={buttonStyles.primary}
+        </ol>
+        <button
+          type="button"
+          onClick={() => {
+            void addCard();
+          }}
+          className={buttonStyles.secondary}
+        >
+          + Add card
+        </button>
+        {errors.length > 0 && (
+          <ul
+            role="alert"
+            className="list-inside list-disc rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700"
           >
-            {STORAGE_LOCATION_INFO[location].saveLabel}
-          </button>
-        ))}
-        {existing && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={remove}
-            className={`${buttonStyles.danger} ml-auto`}
-          >
-            Delete deck
-          </button>
+            {errors.map((error, index) => (
+              <li key={index}>{error}</li>
+            ))}
+          </ul>
         )}
-      </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {locations.map((location) => (
+            <button
+              key={location}
+              type="button"
+              onClick={() => {
+                void save(location);
+              }}
+              className={buttonStyles.primary}
+            >
+              {STORAGE_LOCATION_INFO[location].saveLabel}
+            </button>
+          ))}
+          {existing && (
+            <button
+              type="button"
+              onClick={remove}
+              className={`${buttonStyles.danger} ml-auto`}
+            >
+              Delete deck
+            </button>
+          )}
+        </div>
+      </fieldset>
     </form>
   );
 };

@@ -7,7 +7,7 @@ import { CardTypeId } from "@/shared/types/Card/FlashcardDto";
  */
 export type CustomCardManifest = {
   id: CardTypeId;
-  version: number;
+  version: string;
   label: string;
   description: string;
   /** Path to the type's HTML/JS bundle inside the export. */

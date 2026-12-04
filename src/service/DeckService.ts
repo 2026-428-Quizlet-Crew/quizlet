@@ -115,11 +115,19 @@ export class DeckService extends Observable {
       belongs_to: this.auth.getUser()?.id ?? null,
     });
     const repo = this.repository(storage);
+    const imported: ImportResult = { decks: [], errors: [...result.errors] };
     for (const dto of result.decks) {
-      await repo.save(DeckInstance.fromDto(dto));
+      try {
+        await repo.save(DeckInstance.fromDto(dto));
+        imported.decks.push(dto);
+      } catch (error) {
+        imported.errors.push(
+          `Could not save "${dto.name}": ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
     }
-    if (result.decks.length > 0) this.changed();
-    return result;
+    if (imported.decks.length > 0) this.changed();
+    return imported;
   }
 
   /** Adds the cloud repository on login and drops it on logout. */

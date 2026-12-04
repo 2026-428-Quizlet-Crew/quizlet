@@ -15,7 +15,8 @@ export class LocalStorageDeckRepository implements DeckRepository {
   }
 
   async get(id: UUID): Promise<DeckInstance | null> {
-    const dto = this.read()[id];
+    const decks = this.read();
+    const dto = Object.hasOwn(decks, id) ? decks[id] : null;
     return dto ? DeckInstance.fromDto(dto) : null;
   }
 
@@ -31,13 +32,21 @@ export class LocalStorageDeckRepository implements DeckRepository {
 
   private read(): StoredDeckDtos {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
+    if (raw === null) return {};
+    let value: unknown;
     try {
-      return JSON.parse(raw) as StoredDeckDtos;
-    } catch (error) {
-      console.error("Could not parse saved decks; ignoring them.", error);
-      return {};
+      value = JSON.parse(raw);
+    } catch {
+      throw new Error(
+        "Saved decks contain invalid JSON. The stored data has been left unchanged.",
+      );
     }
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      throw new Error(
+        "Saved decks must be an object. The stored data has been left unchanged.",
+      );
+    }
+    return value as StoredDeckDtos;
   }
 
   private write(decks: StoredDeckDtos): void {

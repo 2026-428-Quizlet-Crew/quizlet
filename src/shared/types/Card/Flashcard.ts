@@ -11,9 +11,8 @@ import type { ValidationIssue } from "@/shared/types/Card/ValidationIssue";
  * directly in React; custom cards are wrapped by an adapter that forwards each
  * call into their iframe, which is why everything except rendering is async.
  *
- * `q` and `A` are the card type's question and answer shapes (see
- * {@link FlashcardDto}); R is the shape of the user's response (should be very
- * similar or even identical to A
+ * Q and A are the card type's question and answer shapes (see
+ * {@link FlashcardDto}); R is the independent shape of the student's response.
  */
 export abstract class Flashcard<
   Q extends Json = Json,
@@ -24,7 +23,7 @@ export abstract class Flashcard<
   readonly cardType: CardTypeId;
   readonly answer: A;
   response: R | undefined;
-  /** Plain text, for the deck list, search and screen readers. */
+  /** Card-specific question data, interpreted by the rendering methods. */
   question: Q;
   protected constructor(id: UUID, type: CardTypeId, question: Q, answer: A) {
     this.id = id;
@@ -39,10 +38,10 @@ export abstract class Flashcard<
   abstract renderQuizFront(props: QuizFrontProps<R>): ReactNode;
   abstract renderQuizBack(props: QuizBackProps<R>): ReactNode;
 
-  /** The runner's starting draft, before the student touches the input. */
+  /** The runner's incomplete starting response, before the student touches the input. */
   abstract emptyResponse(): Promise<R>;
   abstract grade(response: R): Promise<GradeResult>;
-  /** Checks to see if user has filled all necessary response fields **/
+  /** Checks authored card data; nonempty issues block the editor from saving. */
   abstract validate(): Promise<ValidationIssue[]>;
   /** The card as stored and exported. */
   abstract toDto(): FlashcardDto<Q, A>;

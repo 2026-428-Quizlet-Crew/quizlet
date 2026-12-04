@@ -181,4 +181,40 @@ describe("DeckService", () => {
     ]);
     expect(local.decks.size).toBe(0);
   });
+
+  test("reports only successfully saved imports and notifies after partial success", async () => {
+    const save = jest.spyOn(local, "save");
+    save.mockRejectedValueOnce(new Error("Storage quota exceeded"));
+    const listener = jest.fn();
+    service.subscribe(listener);
+    const file = new File(
+      [
+        JSON.stringify({
+          version: 1,
+          decks: ["Failed", "Saved"].map((name) => ({
+            name,
+            cards: [
+              {
+                id: "card",
+                cardType: "definition",
+                version: "1.0",
+                question: "Q",
+                answer: "A",
+              },
+            ],
+          })),
+        }),
+      ],
+      "decks.json",
+    );
+    const result = await service.importDecks(file, StorageLocation.Local);
+    expect(result.decks.map((deck) => deck.name)).toEqual(["Saved"]);
+    expect(result.errors).toEqual([
+      'Could not save "Failed": Storage quota exceeded',
+    ]);
+    expect([...local.decks.values()].map((deck) => deck.name)).toEqual([
+      "Saved",
+    ]);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
 });

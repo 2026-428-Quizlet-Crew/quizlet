@@ -27,3 +27,6 @@ jobs:
 
       - name: Run tests
         run: pnpm test --ci
+
+      - name: Check types, lint and dependencies
+        run: pnpm lint
