@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { type BaseDeck, StudySession } from "@/shared/classes";
+import { type DeckInstance, StudySession } from "@/shared/classes";
 import { type UUID } from "@/shared/types/UUID";
 import { FlashcardFC, QuizControls } from "@/components/quiz";
 import FlashcardsFinished from "./FlashcardsFinished";
 import DeckGate from "../DeckGate";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 
-const FlashcardRunner = ({ deck }: { deck: BaseDeck }) => {
+export const FlashcardRunner = ({ deck }: { deck: DeckInstance }) => {
   const [session, setSession] = useState(() => StudySession.start(deck));
 
   const flip = useCallback(() => setSession((s) => s.flip()), []);
@@ -69,7 +69,9 @@ const FlashcardRunner = ({ deck }: { deck: BaseDeck }) => {
 const Flashcards = ({ deckId }: { deckId: UUID }) => {
   return (
     <DeckGate deckId={deckId}>
-      {(deck) => <FlashcardRunner deck={deck} />}
+      {(deck) => (
+        <FlashcardRunner key={`${deck.id}:${deck.updated_at}`} deck={deck} />
+      )}
     </DeckGate>
   );
 };

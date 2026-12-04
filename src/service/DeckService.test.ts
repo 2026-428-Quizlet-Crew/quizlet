@@ -1,4 +1,4 @@
-import { BaseDeck } from "@/shared/classes";
+import { DeckInstance } from "@/shared/classes";
 import { StorageLocation } from "@/shared/types/StorageLocation";
 import type { User } from "@/shared/types/User";
 import { newId, type UUID } from "@/shared/types/UUID";
@@ -8,7 +8,7 @@ import { DeckService } from "./DeckService";
 
 /** In-memory repository so tests never touch localStorage or the network. */
 class FakeRepository implements DeckRepository {
-  readonly decks = new Map<UUID, BaseDeck>();
+  readonly decks = new Map<UUID, DeckInstance>();
 
   constructor(readonly location: StorageLocation) {}
 
@@ -20,7 +20,7 @@ class FakeRepository implements DeckRepository {
     return this.decks.get(id) ?? null;
   }
 
-  async save(deck: BaseDeck) {
+  async save(deck: DeckInstance) {
     this.decks.set(deck.id, deck);
   }
 
@@ -32,7 +32,7 @@ class FakeRepository implements DeckRepository {
 const user: User = { id: "user-1", name: "Test User" };
 
 const makeDeck = (storage: StorageLocation, updated_at = 1) =>
-  new BaseDeck({
+  new DeckInstance({
     id: newId(),
     name: "Deck",
     belongs_to: null,
@@ -146,9 +146,11 @@ describe("DeckService", () => {
               name: "Imported",
               cards: [
                 {
-                  type: "definition",
-                  question: { format: "plain", source: "Q" },
-                  answer: { format: "plain", source: "A" },
+                  id: "imported-card",
+                  cardType: "definition",
+                  version: "1.0",
+                  question: "Q",
+                  answer: "A",
                 },
               ],
             },
@@ -178,5 +180,41 @@ describe("DeckService", () => {
       '"notes.txt" isn\'t a supported file (JSON).',
     ]);
     expect(local.decks.size).toBe(0);
+  });
+
+  test("reports only successfully saved imports and notifies after partial success", async () => {
+    const save = jest.spyOn(local, "save");
+    save.mockRejectedValueOnce(new Error("Storage quota exceeded"));
+    const listener = jest.fn();
+    service.subscribe(listener);
+    const file = new File(
+      [
+        JSON.stringify({
+          version: 1,
+          decks: ["Failed", "Saved"].map((name) => ({
+            name,
+            cards: [
+              {
+                id: "card",
+                cardType: "definition",
+                version: "1.0",
+                question: "Q",
+                answer: "A",
+              },
+            ],
+          })),
+        }),
+      ],
+      "decks.json",
+    );
+    const result = await service.importDecks(file, StorageLocation.Local);
+    expect(result.decks.map((deck) => deck.name)).toEqual(["Saved"]);
+    expect(result.errors).toEqual([
+      'Could not save "Failed": Storage quota exceeded',
+    ]);
+    expect([...local.decks.values()].map((deck) => deck.name)).toEqual([
+      "Saved",
+    ]);
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,148 +1,164 @@
 import {
-  BaseFlashcard,
-  BaseDeck,
-  CardType,
+  DeckInstance,
   QuizAttempt,
+  withCorrect,
+  withScore,
 } from "@/shared/classes";
+import { ConceptFlashcard } from "@/shared/classes/Cards/ConceptCard/ConceptFlashcard";
+import type { GradeResult } from "@/shared/types/Card/GradeResult";
 import { StorageLocation } from "@/shared/types/StorageLocation";
-import { newId } from "@/shared/types/UUID";
 
-const card = (type: CardType, question: string, answer: string) =>
-  BaseFlashcard.fromDto({
-    id: newId(),
-    question: { format: "plain", source: question },
-    answer: { format: "plain", source: answer },
-    type,
-  });
+const concept = (question: string, answer: string) =>
+  new ConceptFlashcard("concept", question, answer);
 
-const definition = card(
-  CardType.Definition,
-  "Powerhouse of the cell",
-  "Mitochondria",
-);
-const concept = card(
-  CardType.Concept,
-  "Why is the sky blue?",
-  "Rayleigh scattering",
-);
-const fn = card(CardType.Function, "x + 1 where x = 2", "3");
+const sky = concept("Why is the sky blue?", "Rayleigh scattering");
+const entropy = concept("Explain entropy", "Disorder");
 
-const deckOf = (...cards: BaseFlashcard[]) =>
-  BaseDeck.create({
-    name: "Biology",
+const deckOf = (...cards: ConceptFlashcard[]) =>
+  DeckInstance.create({
+    name: "Science",
     cards,
     belongs_to: null,
     storage: StorageLocation.Local,
   });
 
+const stars = (score: number): GradeResult => ({
+  score,
+  maxScore: 5,
+  correct: score >= 3,
+});
+
 describe("QuizAttempt", () => {
-  test("leaves function cards out", () => {
-    const attempt = QuizAttempt.start(deckOf(definition, fn, concept));
+  test("submitting records the answer, waiting on the card's grade", () => {
+    const attempt = QuizAttempt.start(deckOf(sky)).submit("light scatters");
 
-    expect(attempt.total).toBe(2);
-    expect(attempt.cards).toEqual([definition, concept]);
-  });
-
-  test("auto-grades definitions ignoring case and extra whitespace", () => {
-    const attempt = QuizAttempt.start(deckOf(definition));
-
-    expect(attempt.submit("  mitoCHONDRIA \n").currentResponse).toEqual({
-      answer: "  mitoCHONDRIA \n",
-      grade: { kind: "correct", correct: true },
+    expect(attempt.revealed).toBe(true);
+    expect(attempt.currentResponse).toEqual({
+      response: "light scatters",
+      result: null,
+      overridden: false,
     });
-    expect(attempt.submit("ribosome").currentResponse?.grade).toEqual({
-      kind: "correct",
-      correct: false,
-    });
+    expect(attempt.hasNext).toBe(false);
   });
 
-  test("lets an auto-grade be overridden", () => {
-    const attempt = QuizAttempt.start(deckOf(definition))
-      .submit("ribosome")
-      .grade({ kind: "correct", correct: true });
-
-    expect(attempt.currentResponse?.grade).toEqual({
-      kind: "correct",
-      correct: true,
-    });
-  });
-
-  test("ignores a grade of the wrong kind", () => {
-    const attempt = QuizAttempt.start(deckOf(definition)).submit("ribosome");
-
-    expect(attempt.grade({ kind: "stars", stars: 5 })).toBe(attempt);
-  });
-
-  test("does not allow skipping an unanswered or ungraded card", () => {
-    const start = QuizAttempt.start(deckOf(concept, definition));
-    expect(start.hasNext).toBe(false);
-    expect(start.next()).toBe(start);
-
-    const answered = start.submit("light scatters");
-    expect(answered.revealed).toBe(true);
-    expect(answered.hasNext).toBe(false);
-
-    const graded = answered.grade({ kind: "stars", stars: 4 });
-    expect(graded.hasNext).toBe(true);
-    expect(graded.next().current).toBe(definition);
-  });
-
-  test("keeps answers when going back, and allows regrading", () => {
-    const back = QuizAttempt.start(deckOf(concept, definition))
+  test("applies the card's grade to the answer it was for", () => {
+    const attempt = QuizAttempt.start(deckOf(sky))
       .submit("light scatters")
-      .grade({ kind: "stars", stars: 4 })
+      .applyResult(sky.id, "light scatters", stars(3));
+
+    expect(attempt.currentResponse?.result).toEqual(stars(3));
+    expect(attempt.currentResponse?.overridden).toBe(false);
+    expect(attempt.hasNext).toBe(true);
+  });
+
+  test("applies a late grade to its card after moving on", () => {
+    const attempt = QuizAttempt.start(deckOf(sky, entropy))
+      .submit("light scatters")
+      .applyResult(sky.id, "light scatters", stars(4))
+      .next()
+      .submit("chaos")
+      .previous()
+      .applyResult(entropy.id, "chaos", stars(2));
+
+    expect(attempt.current).toBe(sky);
+    expect(attempt.responses.get(entropy.id)?.result).toEqual(stars(2));
+  });
+
+  test("ignores a grade for a stale or already-graded answer", () => {
+    const graded = QuizAttempt.start(deckOf(sky))
+      .submit("light scatters")
+      .applyResult(sky.id, "light scatters", stars(4));
+
+    expect(graded.applyResult(sky.id, "light scatters", stars(1))).toBe(graded);
+    expect(graded.applyResult(sky.id, "something else", stars(1))).toBe(graded);
+    const restarted = graded.restart();
+    expect(restarted.applyResult(sky.id, "light scatters", stars(1))).toBe(
+      restarted,
+    );
+  });
+
+  test("lets the student change the suggested score", () => {
+    const attempt = QuizAttempt.start(deckOf(sky))
+      .submit("light scatters")
+      .applyResult(sky.id, "light scatters", stars(2));
+    const changed = attempt.override(withScore(stars(2), 4));
+
+    expect(changed.currentResponse).toEqual({
+      response: "light scatters",
+      result: { score: 4, maxScore: 5, correct: true },
+      overridden: true,
+    });
+  });
+
+  test("can't be graded by the student while the card is still grading", () => {
+    const attempt = QuizAttempt.start(deckOf(sky)).submit("light scatters");
+
+    expect(attempt.override(stars(5))).toBe(attempt);
+  });
+
+  test("lets the student grade it when automatic grading fails", () => {
+    const failed = QuizAttempt.start(deckOf(sky))
+      .submit("light scatters")
+      .gradingFailed(sky.id, "light scatters", "offline");
+
+    expect(failed.currentResponse?.gradingError).toBe("offline");
+    expect(failed.hasNext).toBe(false);
+
+    const graded = failed.override(withCorrect(null, true));
+    expect(graded.currentResponse).toEqual({
+      response: "light scatters",
+      result: { score: 1, correct: true },
+      overridden: true,
+    });
+    expect(graded.hasNext).toBe(true);
+  });
+
+  test("keeps answers when going back", () => {
+    const back = QuizAttempt.start(deckOf(sky, entropy))
+      .submit("light scatters")
+      .applyResult(sky.id, "light scatters", stars(4))
       .next()
       .previous();
 
-    expect(back.current).toBe(concept);
+    expect(back.current).toBe(sky);
     expect(back.revealed).toBe(true);
-    expect(back.submit("something else").currentResponse?.answer).toBe(
+    expect(back.submit("something else").currentResponse?.response).toBe(
       "light scatters",
     );
-    expect(
-      back.grade({ kind: "stars", stars: 2 }).currentResponse?.grade,
-    ).toEqual({ kind: "stars", stars: 2 });
   });
 
-  test("summarizes results and lists missed cards", () => {
-    const wrong = card(CardType.Definition, "H2O", "Water");
-    const weak = card(CardType.Concept, "Explain entropy", "Disorder");
-    let attempt = QuizAttempt.start(deckOf(definition, wrong, concept, weak))
-      .submit("mitochondria")
-      .next()
-      .submit("fire")
-      .next()
+  test("totals the final scores, using the student's changes, and lists missed cards", () => {
+    let attempt = QuizAttempt.start(deckOf(sky, entropy))
       .submit("scattering")
-      .grade({ kind: "stars", stars: 3 })
+      .applyResult(sky.id, "scattering", stars(2))
+      .override(withScore(stars(2), 5))
       .next()
       .submit("no idea")
-      .grade({ kind: "stars", stars: 2 });
+      .applyResult(entropy.id, "no idea", stars(1));
     attempt = attempt.next();
 
     expect(attempt.isFinished).toBe(true);
     expect(attempt.results).toEqual({
-      definitions: { correct: 1, total: 2 },
-      concepts: { averageStars: 2.5, total: 2 },
+      correct: 1,
+      total: 2,
+      points: 6,
+      maxPoints: 10,
       missed: [
         {
-          card: wrong,
+          card: entropy,
           response: {
-            answer: "fire",
-            grade: { kind: "correct", correct: false },
+            response: "no idea",
+            result: stars(1),
+            overridden: false,
           },
-        },
-        {
-          card: weak,
-          response: { answer: "no idea", grade: { kind: "stars", stars: 2 } },
+          result: stars(1),
         },
       ],
     });
   });
 
   test("restart clears every answer", () => {
-    const attempt = QuizAttempt.start(deckOf(definition))
-      .submit("mitochondria")
-      .restart();
+    const attempt = QuizAttempt.start(deckOf(sky)).submit("x").restart();
 
     expect(attempt.index).toBe(0);
     expect(attempt.responses.size).toBe(0);

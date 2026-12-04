@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { DeckService } from "@/service";
-import type { BaseDeck } from "@/shared/classes";
+import type { DeckInstance } from "@/shared/classes";
 import type { UUID } from "@/shared/types/UUID";
 import { useDeckVersion } from "./useDeckVersion";
 
 export type DeckResult =
   | { status: "missing" }
   | { status: "error"; message: string }
-  | { status: "ready"; deck: BaseDeck };
+  | { status: "ready"; deck: DeckInstance };
 
 export type DeckState = { status: "loading" } | DeckResult;
 

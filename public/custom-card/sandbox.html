@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src https://unpkg.com 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+      html,
+      body {
+          margin: 0;
+          font-family: system-ui, sans-serif;
+      }
+
+      #root {
+          padding: 1rem;
+      }
+
+      input,
+      textarea,
+      button {
+          font: inherit;
+      }
+
+      button {
+          cursor: pointer;
+      }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"></script>
+<script>
+  (() => {
+    const root = document.getElementById("root");
+    const style = document.createElement("style");
+    document.head.append(style);
+    let port = null,
+      reactRoot = null,
+      component = null,
+      cardModule = null,
+      state = null,
+      generation = 0;
+    let currentActions = null;
+    const report = (message) => {
+      if (port) port.postMessage(message);
+    };
+    const errorMessage = (error) =>
+      error instanceof Error ? error.message : String(error);
+    const setCss = (css) => {
+      style.textContent = String(css);
+    };
+    const onOutput = (payload) => report({ type: "output", payload });
+    const resize = () =>
+      report({
+        type: "resize",
+        height: Math.max(
+          root.scrollHeight,
+          root.getBoundingClientRect().height
+        )
+      });
+    const cleanup = () => {
+      if (cardModule && cardModule.unmount) cardModule.unmount(root);
+    };
+
+    function render() {
+      if (!state) return;
+      const renderedState = state;
+      const actions = {
+        setResponse: (response) => {
+          if (state !== renderedState || state.view !== "quizFront") return;
+          report({
+            type: "responseChanged",
+            response,
+            complete: !!cardModule.isComplete(response)
+          });
+        },
+        setData: (data) => {
+          if (state === renderedState && state.view === "edit")
+            report({ type: "dataChanged", data });
+        },
+        requestSubmit: () => {
+          if (state === renderedState && state.view === "quizFront")
+            report({ type: "submitRequested" });
+        }
+      };
+      currentActions = actions;
+      if (component) {
+        if (!reactRoot) reactRoot = ReactDOM.createRoot(root);
+        const props = {
+          ...state,
+          state,
+          actions,
+          setCss,
+          onOutput,
+          key: generation
+        };
+        // Keep the prototype's prompt prop available as a convenience.
+        props.prompt =
+          typeof state.data.question === "string"
+            ? state.data.question
+            : "";
+        reactRoot.render(React.createElement(component, props));
+      } else {
+        cleanup();
+        cardModule.render(root, state, actions);
+      }
+      setTimeout(resize, 0);
+    }
+
+    async function receive(event) {
+      const message = event.data;
+      if (!message || typeof message !== "object") return;
+      try {
+        if (message.type === "render") {
+          state = message.state;
+          render();
+          return;
+        }
+        if (message.type === "reset") {
+          generation++;
+          render();
+          return;
+        }
+        if (typeof message.requestId !== "string") return;
+        let value;
+        switch (message.type) {
+          case "createEmpty":
+            value = await cardModule.createEmpty();
+            break;
+          case "emptyResponse":
+            value = await cardModule.emptyResponse();
+            break;
+          case "grade":
+            value = await cardModule.grade(message.data, message.response);
+            break;
+          case "validate":
+            value = await cardModule.validate(message.data);
+            break;
+          case "migrate":
+            if (!cardModule.migrate)
+              throw new Error("This card type cannot migrate.");
+            value = await cardModule.migrate(
+              message.data,
+              message.fromVersion
+            );
+            break;
+          default:
+            throw new Error("Unknown custom card request.");
+        }
+        report({
+          type: "result",
+          requestId: message.requestId,
+          ok: true,
+          value
+        });
+      } catch (error) {
+        if (typeof message.requestId === "string")
+          report({
+            type: "result",
+            requestId: message.requestId,
+            ok: false,
+            error: errorMessage(error)
+          });
+        else report({ type: "error", message: errorMessage(error) });
+      }
+    }
+
+    function initialize(event) {
+      if (event.source !== parent) return;
+      const message = event.data;
+      const incoming = event.ports && event.ports[0];
+      if (
+        !message ||
+        message.channel !== "card-host" ||
+        message.type !== "init" ||
+        !incoming ||
+        port
+      )
+        return;
+      port = incoming;
+      port.onmessage = receive;
+      port.start();
+      window.removeEventListener("message", initialize);
+      try {
+        if (!window.React || !window.ReactDOM || !window.Babel)
+          throw new Error(
+            "The React/JSX runtime could not load. Check your connection and reload the card."
+          );
+        const transformed = Babel.transform(message.code, {
+          presets: ["react"],
+          sourceType: "script"
+        }).code;
+        const evaluate = new Function(
+          "React",
+          "manifest",
+          transformed +
+          "\nreturn {component: typeof Card === \"function\" ? Card : null, module: typeof cardModule === \"object\" ? cardModule : null};"
+        );
+        const exports = evaluate(
+          React,
+          Object.freeze({ ...message.manifest })
+        );
+        component = exports.component;
+        cardModule = exports.module;
+        if (
+          !component &&
+          (!cardModule || typeof cardModule.render !== "function")
+        )
+          throw new Error(
+            "Define a React component named Card or cardModule.render."
+          );
+        // A component-only source can be previewed just like the supplied prototype.
+        cardModule = cardModule || {};
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(root);
+        window.addEventListener("error", (event) =>
+          report({
+            type: "error",
+            message: event.message || "Custom card rendering failed."
+          })
+        );
+        window.addEventListener("unhandledrejection", (event) => {
+          event.preventDefault();
+          report({ type: "error", message: errorMessage(event.reason) });
+        });
+        report({
+          type: "ready",
+          cardType: message.manifest.id,
+          version: message.manifest.version
+        });
+      } catch (error) {
+        report({ type: "error", message: errorMessage(error) });
+      }
+    }
+
+    window.addEventListener("message", initialize);
+    parent.postMessage({ channel: "card-sandbox", type: "ready" }, "*");
+  })();
+</script>
+</body>
+</html>

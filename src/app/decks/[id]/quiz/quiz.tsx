@@ -1,21 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  type BaseDeck,
-  CARD_GRADERS,
-  type Grade,
+  cardTypes,
+  type DeckInstance,
+  type GradeResult,
   QuizAttempt,
-  STAR_RATINGS,
+  withCorrect,
+  withScore,
 } from "@/shared/classes";
+import type { Json } from "@/shared/types/Json";
 import { type UUID } from "@/shared/types/UUID";
-import {
-  CorrectnessGrade,
-  QuizCard,
-  QuizControls,
-  StarGrade,
-} from "@/components/quiz";
+import { GradeControls, QuizCard, QuizControls } from "@/components/quiz";
 import MissedCards from "./MissedCards";
 import QuizFinished from "./QuizFinished";
 import DeckGate from "../DeckGate";
@@ -24,51 +21,75 @@ import {
   useKeyboardShortcuts,
 } from "@/hooks/useKeyboardShortcuts";
 
-const QuizRunner = ({ deck }: { deck: BaseDeck }) => {
+const MAX_SHORTCUT_SCORE = 9;
+
+export const QuizRunner = ({ deck }: { deck: DeckInstance }) => {
   const [attempt, setAttempt] = useState(() => QuizAttempt.start(deck));
 
-  const submit = useCallback(
-    (answer: string) => setAttempt((a) => a.submit(answer)),
+  // Start loading what grading needs (e.g. the concept model) right away.
+  useEffect(() => {
+    for (const type of new Set(deck.cards.map((card) => card.cardType))) {
+      cardTypes[type]?.prepareGrading?.().catch((error: unknown) => {
+        console.warn(`Couldn't prepare grading for "${type}" cards.`, error);
+      });
+    }
+  }, [deck]);
+
+  // Records the answer now; the card's async grade fills in the result later.
+  const submit = (response: Json) => {
+    const card = attempt.current;
+    if (!card || attempt.revealed) return;
+    setAttempt((a) => a.submit(response));
+    card.grade(response).then(
+      (result) => setAttempt((a) => a.applyResult(card.id, response, result)),
+      (error: unknown) => {
+        console.warn("Grading failed; the student grades it instead.", error);
+        const message = error instanceof Error ? error.message : String(error);
+        setAttempt((a) => a.gradingFailed(card.id, response, message));
+      },
+    );
+  };
+  const override = useCallback(
+    (result: GradeResult) => setAttempt((a) => a.override(result)),
     [],
   );
-  const grade = useCallback((g: Grade) => setAttempt((a) => a.grade(g)), []);
   const next = useCallback(() => setAttempt((a) => a.next()), []);
   const previous = useCallback(() => setAttempt((a) => a.previous()), []);
   const restart = useCallback(() => setAttempt((a) => a.restart()), []);
 
-  // `grade` ignores a grade of the wrong kind, so both sets can stay bound.
+  // Number keys change a score out of `maxScore`; Y/N grade right/wrong cards.
   useKeyboardShortcuts(
     useMemo((): KeyboardShortcuts => {
+      const setCorrect = (correct: boolean) =>
+        setAttempt((a) => {
+          const entry = a.currentResponse;
+          if (!entry || entry.result?.maxScore !== undefined) return a;
+          return a.override(withCorrect(entry.result, correct));
+        });
+      const setScore = (score: number) =>
+        setAttempt((a) => {
+          const result = a.currentResponse?.result;
+          if (result?.maxScore === undefined || score > result.maxScore) {
+            return a;
+          }
+          return a.override(withScore(result, score));
+        });
+
       const shortcuts: KeyboardShortcuts = {
         ArrowRight: next,
         ArrowLeft: previous,
-        y: () => grade({ kind: "correct", correct: true }),
-        n: () => grade({ kind: "correct", correct: false }),
+        y: () => setCorrect(true),
+        n: () => setCorrect(false),
       };
-      for (const stars of STAR_RATINGS) {
-        shortcuts[String(stars)] = () => grade({ kind: "stars", stars });
+      for (let score = 1; score <= MAX_SHORTCUT_SCORE; score++) {
+        shortcuts[String(score)] = () => setScore(score);
       }
       return shortcuts;
-    }, [next, previous, grade]),
+    }, [next, previous]),
   );
 
-  if (attempt.total === 0) {
-    return (
-      <p>
-        This deck has no quizzable cards yet.{" "}
-        <Link
-          href={`/decks/${deck.id}/flashcards`}
-          className="text-blue-600 hover:underline"
-        >
-          Study with flashcards
-        </Link>
-      </p>
-    );
-  }
-
   const card = attempt.current;
-  const response = attempt.currentResponse;
-  const cardGrade = response?.grade ?? null;
+  const entry = attempt.currentResponse;
 
   return (
     <div className="flex flex-col gap-6">
@@ -84,28 +105,10 @@ const QuizRunner = ({ deck }: { deck: BaseDeck }) => {
 
       {card ? (
         <>
-          <QuizCard
-            key={card.id}
-            card={card}
-            response={response}
-            onSubmit={submit}
-          />
+          <QuizCard key={card.id} card={card} entry={entry} onSubmit={submit} />
           {/* Fixed height so the controls don't jump when grading appears. */}
-          <div className="flex h-10 items-center justify-center">
-            {response &&
-              (CARD_GRADERS[card.type].kind === "stars" ? (
-                <StarGrade
-                  stars={cardGrade?.kind === "stars" ? cardGrade.stars : null}
-                  onChange={(stars) => grade({ kind: "stars", stars })}
-                />
-              ) : (
-                <CorrectnessGrade
-                  correct={
-                    cardGrade?.kind === "correct" ? cardGrade.correct : null
-                  }
-                  onChange={(correct) => grade({ kind: "correct", correct })}
-                />
-              ))}
+          <div className="flex h-14 items-center justify-center">
+            {entry && <GradeControls entry={entry} onChange={override} />}
           </div>
         </>
       ) : (
@@ -125,8 +128,8 @@ const QuizRunner = ({ deck }: { deck: BaseDeck }) => {
         <MissedCards missed={attempt.results.missed} />
       ) : (
         <p className="text-center text-xs text-slate-500">
-          Type your answer and press Enter. Grade with Y/N or 1–5, then use →
-          for the next card.
+          Type your answer and press Enter. Change the grade with 1–5 (or Y/N),
+          then use → for the next card.
         </p>
       )}
     </div>
