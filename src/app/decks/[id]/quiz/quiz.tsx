@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import {
   type DeckInstance,
-  CARD_GRADERS,
   type Grade,
   QuizAttempt,
   STAR_RATINGS,
 } from "@/shared/classes";
+import type { Json } from "@/shared/types/Json";
 import { type UUID } from "@/shared/types/UUID";
 import {
   CorrectnessGrade,
@@ -24,12 +24,16 @@ import {
   useKeyboardShortcuts,
 } from "@/hooks/useKeyboardShortcuts";
 
-const QuizRunner = ({ deck }: { deck: DeckInstance }) => {
+export const QuizRunner = ({ deck }: { deck: DeckInstance }) => {
   const [attempt, setAttempt] = useState(() => QuizAttempt.start(deck));
 
   const submit = useCallback(
-    (answer: string) => setAttempt((a) => a.submit(answer)),
-    [],
+    async (response: Json) => {
+      const updated = await attempt.submit(response);
+      // Navigation or restart may have replaced this snapshot while grading.
+      setAttempt((current) => (current === attempt ? updated : current));
+    },
+    [attempt],
   );
   const grade = useCallback((g: Grade) => setAttempt((a) => a.grade(g)), []);
   const next = useCallback(() => setAttempt((a) => a.next()), []);
@@ -68,7 +72,7 @@ const QuizRunner = ({ deck }: { deck: DeckInstance }) => {
 
   const card = attempt.current;
   const response = attempt.currentResponse;
-  const cardGrade = response?.grade ?? null;
+  const cardResult = response?.result ?? null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -93,19 +97,17 @@ const QuizRunner = ({ deck }: { deck: DeckInstance }) => {
           {/* Fixed height so the controls don't jump when grading appears. */}
           <div className="flex h-10 items-center justify-center">
             {response &&
-              (CARD_GRADERS[card.type].kind === "stars" ? (
+              (card.cardType === "concept" ? (
                 <StarGrade
-                  stars={cardGrade?.kind === "stars" ? cardGrade.stars : null}
+                  stars={response.stars}
                   onChange={(stars) => grade({ kind: "stars", stars })}
                 />
-              ) : (
+              ) : card.cardType === "definition" ? (
                 <CorrectnessGrade
-                  correct={
-                    cardGrade?.kind === "correct" ? cardGrade.correct : null
-                  }
+                  correct={cardResult?.correct ?? null}
                   onChange={(correct) => grade({ kind: "correct", correct })}
                 />
-              ))}
+              ) : null)}
           </div>
         </>
       ) : (
@@ -125,8 +127,8 @@ const QuizRunner = ({ deck }: { deck: DeckInstance }) => {
         <MissedCards missed={attempt.results.missed} />
       ) : (
         <p className="text-center text-xs text-slate-500">
-          Type your answer and press Enter. Grade with Y/N or 1–5, then use →
-          for the next card.
+          Answer the card and select Submit. Use Y/N for definitions or 1–5 for
+          concepts, then → for the next card.
         </p>
       )}
     </div>
@@ -135,7 +137,11 @@ const QuizRunner = ({ deck }: { deck: DeckInstance }) => {
 
 const Quiz = ({ deckId }: { deckId: UUID }) => {
   return (
-    <DeckGate deckId={deckId}>{(deck) => <QuizRunner deck={deck} />}</DeckGate>
+    <DeckGate deckId={deckId}>
+      {(deck) => (
+        <QuizRunner key={`${deck.id}:${deck.updated_at}`} deck={deck} />
+      )}
+    </DeckGate>
   );
 };
 

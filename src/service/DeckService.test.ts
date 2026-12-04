@@ -146,9 +146,11 @@ describe("DeckService", () => {
               name: "Imported",
               cards: [
                 {
-                  type: "definition",
-                  question: { format: "plain", source: "Q" },
-                  answer: { format: "plain", source: "A" },
+                  id: "imported-card",
+                  cardType: "definition",
+                  version: "1.0",
+                  question: "Q",
+                  answer: "A",
                 },
               ],
             },

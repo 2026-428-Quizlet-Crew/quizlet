@@ -1,3 +1,6 @@
+import type { Json } from "@/shared/types/Json";
+import type { GradeResult } from "@/shared/types/Card/GradeResult";
+
 export type StarRating = 1 | 2 | 3 | 4 | 5;
 
 export const STAR_RATINGS: readonly StarRating[] = [1, 2, 3, 4, 5];
@@ -6,8 +9,9 @@ export const STAR_RATINGS: readonly StarRating[] = [1, 2, 3, 4, 5];
 export type Grade =
   { kind: "correct"; correct: boolean } | { kind: "stars"; stars: StarRating };
 
-/** What the user typed for a card, and its grade once known. */
+/** A submitted response and the effective result, including runner overrides. */
 export interface CardResponse {
-  answer: string;
-  grade: Grade | null;
+  response: Json;
+  result: GradeResult;
+  stars: StarRating | null;
 }

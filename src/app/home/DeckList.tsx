@@ -8,8 +8,21 @@ import { STORAGE_LOCATION_INFO } from "@/shared/types/StorageLocation";
 import StudyMenu from "./StudyMenu";
 
 const DeckList = () => {
-  const { decks } = useDeckList();
+  const { decks, error, retry } = useDeckList();
 
+  if (error)
+    return (
+      <div role="alert" className="flex flex-col items-start gap-3">
+        <p>Could not load decks: {error}</p>
+        <button
+          type="button"
+          className={buttonStyles.secondary}
+          onClick={retry}
+        >
+          Try again
+        </button>
+      </div>
+    );
   if (decks === null) return <p>Loading decks…</p>;
   if (decks.length === 0) {
     return (

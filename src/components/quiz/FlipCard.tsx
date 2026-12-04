@@ -6,6 +6,7 @@ interface FaceProps {
   side: string;
   badge: string;
   back?: boolean;
+  active: boolean;
   children: ReactNode;
 }
 
@@ -18,9 +19,11 @@ interface FlipCardProps {
   onFlip?: () => void;
 }
 
-const Face = ({ side, badge, back = false, children }: FaceProps) => {
+const Face = ({ side, badge, back = false, active, children }: FaceProps) => {
   return (
     <div
+      aria-hidden={!active}
+      inert={!active}
       className={`absolute inset-0 flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-md backface-hidden ${back ? "rotate-y-180" : ""}`}
     >
       <div className="flex items-center justify-between text-xs">
@@ -60,10 +63,10 @@ export const FlipCard = ({
         {...flipProps}
         className={`relative h-full w-full rounded-xl transition-transform duration-500 transform-3d ${onFlip ? "cursor-pointer" : ""} ${revealed ? "rotate-y-180" : ""}`}
       >
-        <Face side="Question" badge={badge}>
+        <Face side="Question" badge={badge} active={!revealed}>
           {front}
         </Face>
-        <Face side="Answer" badge={badge} back>
+        <Face side="Answer" badge={badge} back active={revealed}>
           {back}
         </Face>
       </div>

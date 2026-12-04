@@ -1,8 +1,8 @@
 "use client";
 
-import { CARD_TYPE_INFO } from "@/shared/classes";
+import type { Flashcard } from "@/shared/types/Card/Flashcard";
+import { cardLabel, cardRenderContext } from "./cardPresentation";
 import { FlipCard } from "./FlipCard";
-import { Flashcard } from "@/shared/classes";
 
 interface FlashcardProps {
   card: Flashcard;
@@ -16,11 +16,12 @@ interface FlashcardProps {
  * reveal) the new card's answer.
  */
 export const FlashcardFC = ({ card, revealed, onFlip }: FlashcardProps) => {
+  const ctx = cardRenderContext(card);
   return (
     <FlipCard
-      badge={CARD_TYPE_INFO[card.type].label}
-      front={card.question.render()}
-      back={card.answer.render()}
+      badge={cardLabel(card)}
+      front={!revealed ? card.renderStudyFront({ ctx }) : null}
+      back={revealed ? card.renderStudyBack({ ctx }) : null}
       revealed={revealed}
       onFlip={onFlip}
     />

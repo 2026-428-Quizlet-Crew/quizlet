@@ -16,6 +16,9 @@ const QuizFinished = ({ results, onRestart }: QuizFinishedProps) => {
     <div className="flex h-72 w-full flex-col items-center justify-center gap-4 rounded-xl border border-slate-200 bg-white p-6 text-center shadow-md">
       <p className="text-2xl font-semibold">You finished the deck!</p>
       <div className="text-slate-600">
+        <p>
+          Correct: {results.correct} / {results.total}
+        </p>
         {definitions.total > 0 && (
           <p>
             Definitions: {definitions.correct} / {definitions.total} correct

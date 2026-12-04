@@ -4,3 +4,4 @@ export { FlashcardFC } from "./FlashcardFC";
 export { QuizCard } from "./QuizCard";
 export { QuizControls } from "./QuizControls";
 export { StarGrade } from "./StarGrade";
+export { cardRenderContext } from "./cardPresentation";
