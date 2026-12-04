@@ -159,6 +159,11 @@ const DeckForm = ({ existing }: DeckFormProps) => {
     });
   };
 
+  const openCustomCardManager = () => {
+    if (!existing || locked.current) return;
+    router.push(`/decks/${existing.id}/manager`);
+  };
+
   if (!draft)
     return initialError ? (
       <div role="alert">
@@ -249,6 +254,15 @@ const DeckForm = ({ existing }: DeckFormProps) => {
               {STORAGE_LOCATION_INFO[location].saveLabel}
             </button>
           ))}
+          {existing && (
+            <button
+              type="button"
+              onClick={openCustomCardManager}
+              className={buttonStyles.secondary}
+            >
+              Custom Card Manager
+            </button>
+          )}
           {existing && (
             <button
               type="button"
