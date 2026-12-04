@@ -3,7 +3,7 @@ import {
   type FlashcardDto,
   CardType,
   ContentFormat,
-  type BaseDeck,
+  type DeckInstance,
 } from "@/shared/classes";
 
 import { newId } from "@/shared/types/UUID";
@@ -29,7 +29,7 @@ export const DeckDraft = {
     return { name: "", cards: [emptyCardDto()] };
   },
 
-  fromDeck(deck: BaseDeck): DeckDraft {
+  fromDeck(deck: DeckInstance): DeckDraft {
     return { name: deck.name, cards: deck.cards.map((card) => card.toDto()) };
   },
 

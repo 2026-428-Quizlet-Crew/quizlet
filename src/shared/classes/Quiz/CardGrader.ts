@@ -1,7 +1,5 @@
-import type { BaseFlashcard } from "@/shared/classes/Flashcard/BaseFlashcard";
-import { CardType } from "@/shared/classes/Flashcard/CardType";
 import type { Grade } from "./Grade";
-import { Flashcard } from "@/shared/classes/Flashcard/Flashcard";
+import { Flashcard } from "@/shared/types/Card/Flashcard";
 
 const normalize = (text: string): string =>
   text.trim().replace(/\s+/g, " ").toLowerCase();
@@ -20,7 +18,7 @@ export class DefinitionGrader extends CardGrader {
   readonly kind = "correct";
   readonly quizzable = true;
 
-  autoGrade(card: BaseFlashcard, answer: string): Grade {
+  autoGrade(card: Flashcard, answer: string): Grade {
     return {
       kind: "correct",
       correct: normalize(answer) === normalize(card.answer.source),

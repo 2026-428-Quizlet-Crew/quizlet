@@ -1,7 +1,7 @@
 import type { Json } from "../../types/Json";
-import type { FlashcardData } from "@/shared/classes/Card/FlashcardData";
-import type { GradeResult } from "@/shared/classes/Card/GradeResult";
-import type { ValidationIssue } from "@/shared/classes/Card/ValidationIssue";
+import type { FlashcardDto } from "@/shared/types/Card/FlashcardDto";
+import type { GradeResult } from "@/shared/types/Card/GradeResult";
+import type { ValidationIssue } from "@/shared/types/Card/ValidationIssue";
 import type { CardViewState } from "./CardViewState";
 
 /**
@@ -14,21 +14,21 @@ export interface CustomCardModule<
   A extends Json = Json,
   R extends Json = Json,
 > {
-  createEmpty(): Pick<FlashcardData<C, A>, "question" | "content" | "answer">;
+  createEmpty(): FlashcardDto<C, A>;
   render(
     root: HTMLElement,
     state: CardViewState<C, A, R>,
     actions: CardActions<C, A, R>,
   ): void;
   unmount?(root: HTMLElement): void;
-  emptyResponse(content: C): R;
-  isComplete(content: C, response: R): boolean;
+  emptyResponse(): R;
+  isComplete(response: R): boolean;
   grade(
-    data: FlashcardData<C, A>,
+    data: FlashcardDto<C, A>,
     response: R,
   ): GradeResult | Promise<GradeResult>;
-  validate(data: FlashcardData<C, A>): ValidationIssue[];
-  migrate?(data: FlashcardData, fromVersion: number): FlashcardData<C, A>;
+  validate(data: FlashcardDto<C, A>): ValidationIssue[];
+  migrate?(data: FlashcardDto, fromVersion: number): FlashcardDto<C, A>;
 }
 
 /**
@@ -37,6 +37,6 @@ export interface CustomCardModule<
  */
 export interface CardActions<C extends Json, A extends Json, R extends Json> {
   setResponse(response: R): void;
-  setData(data: FlashcardData<C, A>): void;
+  setData(data: FlashcardDto<C, A>): void;
   requestSubmit(): void;
 }

@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { DeckService } from "@/service";
-import type { BaseDeck } from "@/shared/classes";
+import type { DeckInstance } from "@/shared/classes";
 import { useDeckVersion } from "./useDeckVersion";
 
 export const useDeckList = () => {
   const version = useDeckVersion();
-  const [decks, setDecks] = useState<BaseDeck[] | null>(null);
+  const [decks, setDecks] = useState<DeckInstance[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;

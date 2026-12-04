@@ -1,10 +1,10 @@
-import type { DeckDto } from "../Deck/DeckDto";
 import {
   DeckFileFormat,
   type DeckPlacement,
   type ImportResult,
 } from "./DeckFileFormat";
 import { parseDeckDto } from "./parseDeckDto";
+import { DeckDto } from "@/shared/classes/Deck/DeckInstance";
 
 const CURRENT_VERSION = 1;
 

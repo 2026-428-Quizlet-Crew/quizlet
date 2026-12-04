@@ -1,8 +1,7 @@
-import { CardType } from "@/shared/classes/Flashcard/CardType";
 import type { UUID } from "../../types/UUID";
 import { CARD_GRADERS } from "./CardGrader";
 import type { CardResponse, Grade } from "./Grade";
-import { Flashcard } from "@/shared/classes/Flashcard/Flashcard";
+import { Flashcard } from "@/shared/types/Card/Flashcard";
 import { Deck } from "@/shared/classes/Deck/Deck";
 
 export interface MissedCard {
@@ -26,7 +25,7 @@ export class QuizAttempt {
 
   static start(deck: Deck): QuizAttempt {
     const cards = deck.cards.filter(
-      (card) => CARD_GRADERS[card.type].quizzable,
+      (card) => CARD_GRADERS[card.cardType].quizzable,
     );
     return new QuizAttempt(deck, cards, 0, new Map());
   }

@@ -1,41 +1,51 @@
 import type { ReactNode } from "react";
 import type { Json } from "@/shared/types/Json";
 import type { UUID } from "@/shared/types/UUID";
-import type { CardTypeId, FlashcardData } from "./FlashcardData";
+import type { CardTypeId, FlashcardDto } from "./FlashcardDto";
 import type { GradeResult } from "./GradeResult";
 import type { RenderContext } from "./RenderContext";
-import type { ValidationIssue } from "@/shared/classes/Card/ValidationIssue";
+import type { ValidationIssue } from "@/shared/types/Card/ValidationIssue";
 
 /**
  * One card, as the runners and the editor see it. Built-in cards implement this
  * directly in React; custom cards are wrapped by an adapter that forwards each
  * call into their iframe, which is why everything except rendering is async.
  *
- * `C` and `A` are the card type's content and answer shapes (see
- * {@link FlashcardData}); `R` is what the student submits in a quiz.
+ * `q` and `A` are the card type's question and answer shapes (see
+ * {@link FlashcardDto}); R is the shape of the user's response (should be very
+ * similar or even identical to A
  */
-export interface Flashcard<
-  C extends Json = Json,
+export abstract class Flashcard<
+  Q extends Json = Json,
   A extends Json = Json,
   R extends Json = Json,
 > {
   readonly id: UUID;
-  readonly type: CardTypeId;
+  readonly cardType: CardTypeId;
+  readonly answer: A;
+  response: R | undefined;
   /** Plain text, for the deck list, search and screen readers. */
-  readonly question: string;
+  question: Q;
+  protected constructor(id: UUID, type: CardTypeId, question: Q, answer: A) {
+    this.id = id;
+    this.question = question;
+    this.cardType = type;
+    this.answer = answer;
+  }
 
-  renderEdit(props: EditProps<C, A>): ReactNode;
-  renderStudyFront(props: StudyProps): ReactNode;
-  renderStudyBack(props: StudyProps): ReactNode;
-  renderQuizFront(props: QuizFrontProps<R>): ReactNode;
-  renderQuizBack(props: QuizBackProps<R>): ReactNode;
+  abstract renderEdit(props: EditProps<Q, R>): ReactNode;
+  abstract renderStudyFront(props: StudyProps): ReactNode;
+  abstract renderStudyBack(props: StudyProps): ReactNode;
+  abstract renderQuizFront(props: QuizFrontProps<R>): ReactNode;
+  abstract renderQuizBack(props: QuizBackProps<R>): ReactNode;
 
   /** The runner's starting draft, before the student touches the input. */
-  emptyResponse(): Promise<R>;
-  grade(response: R): Promise<GradeResult>;
-  validate(): Promise<ValidationIssue[]>;
+  abstract emptyResponse(): Promise<R>;
+  abstract grade(response: R): Promise<GradeResult>;
+  /** Checks to see if user has filled all necessary response fields **/
+  abstract validate(): Promise<ValidationIssue[]>;
   /** The card as stored and exported. */
-  toData(): FlashcardData<C, A>;
+  abstract toDto(): FlashcardDto<Q, R>;
 }
 
 // Callbacks in the props below use method syntax on purpose. TypeScript checks
@@ -45,8 +55,8 @@ export interface Flashcard<
 
 /** The editor owns the draft; the card shows it and reports edits. */
 export interface EditProps<C extends Json, A extends Json> {
-  value: FlashcardData<C, A>;
-  onChange(data: FlashcardData<C, A>): void;
+  value: FlashcardDto<C, A>;
+  onChange(data: FlashcardDto<C, A>): void;
   ctx: RenderContext;
 }
 

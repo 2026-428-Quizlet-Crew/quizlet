@@ -1,5 +1,5 @@
-import type { DeckDto } from "../Deck/DeckDto";
 import { downloadFile } from "./downloadFile";
+import { DeckDto } from "@/shared/classes/Deck/DeckInstance";
 
 /**
  * Deck fields left out of exported files for now. Remove an entry to start

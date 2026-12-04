@@ -1,4 +1,4 @@
-import { BaseDeck, type DeckDto } from "@/shared/classes";
+import { DeckInstance, type DeckDto } from "@/shared/classes";
 import type { DeckRepository } from "./DeckRepository";
 import { StorageLocation } from "@/shared/types/StorageLocation";
 import { type UUID } from "@/shared/types/UUID";
@@ -10,16 +10,16 @@ type StoredDeckDtos = Record<UUID, DeckDto>;
 export class LocalStorageDeckRepository implements DeckRepository {
   readonly location = StorageLocation.Local;
 
-  async list(): Promise<BaseDeck[]> {
-    return Object.values(this.read()).map(BaseDeck.fromDto);
+  async list(): Promise<DeckInstance[]> {
+    return Object.values(this.read()).map(DeckInstance.fromDto);
   }
 
-  async get(id: UUID): Promise<BaseDeck | null> {
+  async get(id: UUID): Promise<DeckInstance | null> {
     const dto = this.read()[id];
-    return dto ? BaseDeck.fromDto(dto) : null;
+    return dto ? DeckInstance.fromDto(dto) : null;
   }
 
-  async save(deck: BaseDeck): Promise<void> {
+  async save(deck: DeckInstance): Promise<void> {
     this.write({ ...this.read(), [deck.id]: deck.toDto() });
   }
 

@@ -1,23 +1,28 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type {
-  CardActions,
-  CardToHost,
-  CardViewState,
-  CustomCardModule,
-  FlashcardData,
-  HostToCard,
-} from "@/shared/classes";
+import type { CardToHost, HostToCard } from "./CardMessages";
+import { FlashcardDto } from "@/shared/types/Card/FlashcardDto";
+
 import type { Json } from "@/shared/types/Json";
 import { newId } from "@/shared/types/UUID";
+import {
+  CardActions,
+  CustomCardModule,
+} from "@/shared/classes/CustomCard/CustomCardModule";
 
 // A sample custom card type, written the way an author would inside the iframe.
 
-type NoContent = Record<string, never>;
 type TrueFalseResponse = boolean | null;
 
-const trueFalse: CustomCardModule<NoContent, boolean, TrueFalseResponse> = {
-  createEmpty: () => ({ question: "", content: {}, answer: true }),
+const trueFalse: CustomCardModule<string, boolean, TrueFalseResponse> = {
+  createEmpty: () => ({
+    cardType: "true-false",
+    id: newId(),
+    version: "1",
+    question: "",
+    content: {},
+    answer: true,
+  }),
 
   render(root, state, actions) {
     const question = document.createElement("p");
@@ -44,7 +49,7 @@ const trueFalse: CustomCardModule<NoContent, boolean, TrueFalseResponse> = {
   },
 
   emptyResponse: () => null,
-  isComplete: (_content, response) => response !== null,
+  isComplete: (response: unknown) => response !== null,
 
   grade(data, response) {
     const correct = response === data.answer;
@@ -66,14 +71,14 @@ const createRuntime = (
   root: HTMLElement,
   post: (message: CardToHost) => void,
 ) => {
-  const actionsFor = (state: CardViewState): CardActions<Json, Json, Json> => ({
+  const actionsFor = (): CardActions<Json, Json, Json> => ({
     setResponse: (response) =>
       post({
         type: "responseChanged",
         response,
-        complete: module.isComplete(state.data.content, response),
+        complete: module.isComplete(response),
       }),
-    setData: (data) => post({ type: "dataChanged", data }),
+    setData: (data: never) => post({ type: "dataChanged", data }),
     requestSubmit: () => post({ type: "submitRequested" }),
   });
 
@@ -89,14 +94,12 @@ const createRuntime = (
     switch (message.type) {
       case "render":
         module.unmount?.(root);
-        module.render(root, message.state, actionsFor(message.state));
+        module.render(root, message.state, actionsFor());
         return;
       case "createEmpty":
         return reply(message.requestId, () => module.createEmpty());
       case "emptyResponse":
-        return reply(message.requestId, () =>
-          module.emptyResponse(message.content),
-        );
+        return reply(message.requestId, () => module.emptyResponse());
       case "grade":
         return reply(message.requestId, () =>
           module.grade(message.data, message.response),
@@ -115,12 +118,11 @@ const createRuntime = (
   };
 };
 
-const data: FlashcardData<NoContent, boolean> = {
+const data: FlashcardDto<string, boolean> = {
   id: newId(),
-  type: "true-false",
-  version: 1,
+  cardType: "true-false",
+  version: "1",
   question: "The sun is a star.",
-  content: {},
   answer: true,
 };
 

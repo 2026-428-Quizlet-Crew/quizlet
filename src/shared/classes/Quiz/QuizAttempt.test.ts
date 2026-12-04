@@ -1,6 +1,6 @@
 import {
   BaseFlashcard,
-  BaseDeck,
+  DeckInstance,
   CardType,
   QuizAttempt,
 } from "@/shared/classes";
@@ -28,7 +28,7 @@ const concept = card(
 const fn = card(CardType.Function, "x + 1 where x = 2", "3");
 
 const deckOf = (...cards: BaseFlashcard[]) =>
-  BaseDeck.create({
+  DeckInstance.create({
     name: "Biology",
     cards,
     belongs_to: null,

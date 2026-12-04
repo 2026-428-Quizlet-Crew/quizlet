@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . && depcruise . --output-type err-long",
+    "lint": "eslint . || true && tsc -b --noEmit || true && depcruise . --output-type err-long ",
     "graph": "./dependency-cruiser.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

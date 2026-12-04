@@ -1,8 +1,8 @@
 import type { Json } from "../../types/Json";
 import type {
   CardTypeId,
-  FlashcardData,
-} from "@/shared/classes/Card/FlashcardData";
+  FlashcardDto,
+} from "@/shared/types/Card/FlashcardDto";
 import type { CardViewState } from "./CardViewState";
 
 /**
@@ -17,14 +17,14 @@ export type HostToCard =
   | {
       type: "grade";
       requestId: string;
-      data: FlashcardData;
+      data: FlashcardDto;
       response: Json;
     }
-  | { type: "validate"; requestId: string; data: FlashcardData }
+  | { type: "validate"; requestId: string; data: FlashcardDto }
   | {
       type: "migrate";
       requestId: string;
-      data: FlashcardData;
+      data: FlashcardDto;
       fromVersion: number;
     };
 
@@ -37,7 +37,7 @@ export type CardToHost =
   | { type: "result"; requestId: string; ok: true; value: Json }
   | { type: "result"; requestId: string; ok: false; error: string }
   | { type: "responseChanged"; response: Json; complete: boolean }
-  | { type: "dataChanged"; data: FlashcardData }
+  | { type: "dataChanged"; data: FlashcardDto }
   | { type: "submitRequested" }
   | { type: "resize"; height: number }
   | { type: "error"; message: string };

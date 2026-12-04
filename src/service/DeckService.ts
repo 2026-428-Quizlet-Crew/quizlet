@@ -1,5 +1,5 @@
 import {
-  BaseDeck,
+  DeckInstance,
   DECK_FILE_FORMATS,
   formatForFile,
   type ImportResult,
@@ -69,14 +69,14 @@ export class DeckService extends Observable {
 
   getVersion = (): number => this.version;
 
-  async list(): Promise<BaseDeck[]> {
+  async list(): Promise<DeckInstance[]> {
     const decks = await Promise.all(
       [...this.repositories.values()].map((repo) => repo.list()),
     );
     return decks.flat().sort((a, b) => b.updated_at - a.updated_at);
   }
 
-  async get(id: UUID): Promise<BaseDeck | null> {
+  async get(id: UUID): Promise<DeckInstance | null> {
     for (const repo of this.repositories.values()) {
       const deck = await repo.get(id);
       if (deck) return deck;
@@ -84,7 +84,7 @@ export class DeckService extends Observable {
     return null;
   }
 
-  async save(deck: BaseDeck, previous?: StorageLocation): Promise<void> {
+  async save(deck: DeckInstance, previous?: StorageLocation): Promise<void> {
     await this.repository(deck.storage).save(deck);
     if (previous && previous !== deck.storage) {
       await this.repository(previous).delete(deck.id);
@@ -92,7 +92,7 @@ export class DeckService extends Observable {
     this.changed();
   }
 
-  async delete(deck: BaseDeck): Promise<void> {
+  async delete(deck: DeckInstance): Promise<void> {
     await this.repository(deck.storage).delete(deck.id);
     this.changed();
   }
@@ -116,7 +116,7 @@ export class DeckService extends Observable {
     });
     const repo = this.repository(storage);
     for (const dto of result.decks) {
-      await repo.save(BaseDeck.fromDto(dto));
+      await repo.save(DeckInstance.fromDto(dto));
     }
     if (result.decks.length > 0) this.changed();
     return result;

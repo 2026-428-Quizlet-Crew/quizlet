@@ -1,4 +1,4 @@
-import { BaseDeck } from "@/shared/classes";
+import { DeckInstance } from "@/shared/classes";
 import { StorageLocation } from "@/shared/types/StorageLocation";
 import type { User } from "@/shared/types/User";
 import { newId, type UUID } from "@/shared/types/UUID";
@@ -8,7 +8,7 @@ import { DeckService } from "./DeckService";
 
 /** In-memory repository so tests never touch localStorage or the network. */
 class FakeRepository implements DeckRepository {
-  readonly decks = new Map<UUID, BaseDeck>();
+  readonly decks = new Map<UUID, DeckInstance>();
 
   constructor(readonly location: StorageLocation) {}
 
@@ -20,7 +20,7 @@ class FakeRepository implements DeckRepository {
     return this.decks.get(id) ?? null;
   }
 
-  async save(deck: BaseDeck) {
+  async save(deck: DeckInstance) {
     this.decks.set(deck.id, deck);
   }
 
@@ -32,7 +32,7 @@ class FakeRepository implements DeckRepository {
 const user: User = { id: "user-1", name: "Test User" };
 
 const makeDeck = (storage: StorageLocation, updated_at = 1) =>
-  new BaseDeck({
+  new DeckInstance({
     id: newId(),
     name: "Deck",
     belongs_to: null,

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import {
-  type BaseDeck,
+  type DeckInstance,
   CARD_GRADERS,
   type Grade,
   QuizAttempt,
@@ -24,7 +24,7 @@ import {
   useKeyboardShortcuts,
 } from "@/hooks/useKeyboardShortcuts";
 
-const QuizRunner = ({ deck }: { deck: BaseDeck }) => {
+const QuizRunner = ({ deck }: { deck: DeckInstance }) => {
   const [attempt, setAttempt] = useState(() => QuizAttempt.start(deck));
 
   const submit = useCallback(

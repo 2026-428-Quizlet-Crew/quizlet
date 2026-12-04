@@ -4,8 +4,7 @@ import { useState } from "react";
 import { CARD_TYPE_INFO, type CardResponse } from "@/shared/classes";
 import { buttonStyles } from "@/components/ui";
 import { FlipCard } from "./FlipCard";
-import { Flashcard } from "@/shared/classes/Flashcard/Flashcard";
-
+import { Flashcard } from "@/shared/classes/";
 interface QuizCardProps {
   card: Flashcard;
   response: CardResponse | null;

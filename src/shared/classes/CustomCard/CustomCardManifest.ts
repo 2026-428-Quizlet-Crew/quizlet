@@ -1,4 +1,4 @@
-import type { CardTypeId } from "@/shared/classes/Card/FlashcardData";
+import { CardTypeId } from "@/shared/types/Card/FlashcardDto";
 
 /**
  * Describes a custom card type. Ships in the export next to the type's bundle,

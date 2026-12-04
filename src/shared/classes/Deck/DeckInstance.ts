@@ -1,17 +1,19 @@
-import { BaseFlashcard } from "@/shared/classes/Flashcard/BaseFlashcard";
-import type { DeckDto } from "./DeckDto";
-import { newId, type UUID } from "../../types/UUID";
-import type { StorageLocation } from "../../types/StorageLocation";
-import { Deck } from "./Deck";
+import { newId, UUID } from "@/shared/types/UUID";
+import type { StorageLocation } from "@/shared/types/StorageLocation";
+import { Flashcard } from "@/shared/types/Card/Flashcard";
+import { cardTypes } from "@/shared/classes/Cards/CardTypes";
+import { Deck, DeckChanges } from "@/shared/classes/Deck/Deck";
+import type { FlashcardDto } from "@/shared/types/Card/FlashcardDto";
 
-export type DeckChanges = Partial<Pick<Deck, "name" | "cards" | "storage">>;
+/** Data transfer object for a {@link Deck}: what gets stored or sent to the backend. */
+export type DeckDto = Deck<FlashcardDto>;
 
-export class BaseDeck implements Deck {
+export class DeckInstance implements Deck {
   readonly id: UUID;
   readonly name: string;
   readonly belongs_to: UUID | null;
   readonly storage: StorageLocation;
-  readonly cards: BaseFlashcard[];
+  readonly cards: Flashcard[];
   readonly created_at: number;
   readonly updated_at: number;
 
@@ -27,9 +29,9 @@ export class BaseDeck implements Deck {
 
   static create(
     deck: Pick<Deck, "name" | "cards" | "belongs_to" | "storage">,
-  ): BaseDeck {
+  ): DeckInstance {
     const now = Date.now();
-    return new BaseDeck({
+    return new DeckInstance({
       ...deck,
       id: newId(),
       created_at: now,
@@ -37,16 +39,18 @@ export class BaseDeck implements Deck {
     });
   }
 
-  static fromDto(dto: DeckDto): BaseDeck {
-    return new BaseDeck({
+  static fromDto(dto: DeckDto): DeckInstance {
+    return new DeckInstance({
       ...dto,
-      cards: dto.cards.map(BaseFlashcard.fromDto),
+      cards: dto.cards.map((card) => {
+        return cardTypes[card.cardType].fromDto(card);
+      }),
     });
   }
 
   /** Returns a copy with the given changes applied and `updated_at` bumped. */
-  update(changes: DeckChanges): BaseDeck {
-    return new BaseDeck({ ...this, ...changes, updated_at: Date.now() });
+  update(changes: DeckChanges): DeckInstance {
+    return new DeckInstance({ ...this, ...changes, updated_at: Date.now() });
   }
 
   toDto(): DeckDto {

@@ -2,7 +2,7 @@
 
 import { CARD_TYPE_INFO } from "@/shared/classes";
 import { FlipCard } from "./FlipCard";
-import { Flashcard } from "@/shared/classes/Flashcard/Flashcard";
+import { Flashcard } from "@/shared/classes";
 
 interface FlashcardProps {
   card: Flashcard;

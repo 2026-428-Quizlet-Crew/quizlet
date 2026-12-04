@@ -1,16 +1,13 @@
-import { type FlashcardDto } from "@/shared/classes/Flashcard/FlashcardDto";
-import { BaseFlashcard } from "@/shared/classes/Flashcard/BaseFlashcard";
-import type { UUID } from "../../types/UUID";
+import { type FlashcardDto } from "@/shared/types/Card/FlashcardDto";
+import { UUID } from "../../types/UUID";
 import type { StorageLocation } from "../../types/StorageLocation";
-import { Flashcard } from "@/shared/classes/Flashcard/Flashcard";
-
-export type DeckChanges = Partial<Pick<Deck, "name" | "cards" | "storage">>;
+import { Flashcard } from "@/shared/types/Card/Flashcard";
 
 /**
- * Shape of a deck. `C` is the card type: {@link BaseFlashcard} instances by default,
+ * Shape of a deck. `C` is the card type: {@link Flashcard} instances by default,
  * or {@link FlashcardDto} for the DTO.
  */
-export interface Deck<C extends Flashcard | FlashcardDto = BaseFlashcard> {
+export interface Deck<C extends Flashcard | FlashcardDto = Flashcard> {
   id: UUID;
   name: string;
   belongs_to: UUID | null;
@@ -19,3 +16,4 @@ export interface Deck<C extends Flashcard | FlashcardDto = BaseFlashcard> {
   created_at: number;
   updated_at: number;
 }
+export type DeckChanges = Partial<Pick<Deck, "name" | "cards" | "storage">>;

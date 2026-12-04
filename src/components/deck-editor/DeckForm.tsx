@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { type FlashcardDto, BaseDeck } from "@/shared/classes";
+import { type FlashcardDto, DeckInstance } from "@/shared/classes";
 import CardEditor from "./CardEditor";
 import { DeckDraft, emptyCardDto } from "./DeckDraft";
 import { buttonStyles } from "@/components/ui";
@@ -17,7 +17,7 @@ import { useStorageLocations } from "@/hooks/useStorageLocations";
 
 interface DeckFormProps {
   /** The deck being edited, or undefined when creating a new one. */
-  existing?: BaseDeck;
+  existing?: DeckInstance;
 }
 
 const DeckForm = ({ existing }: DeckFormProps) => {
@@ -63,7 +63,11 @@ const DeckForm = ({ existing }: DeckFormProps) => {
     };
     const deck = existing
       ? existing.update({ ...changes, storage })
-      : BaseDeck.create({ ...changes, storage, belongs_to: user?.id ?? null });
+      : DeckInstance.create({
+          ...changes,
+          storage,
+          belongs_to: user?.id ?? null,
+        });
 
     run(() => saveDeck(deck, existing?.storage));
   };

@@ -1,26 +1,5 @@
 // Public API of the domain model. CardContent subclasses and their factory are
 // internal: consumers work with Card and the *Dto shapes.
-export { BaseFlashcard } from "@/shared/classes/Flashcard/BaseFlashcard";
-export type { FlashcardDto } from "@/shared/classes/Flashcard/FlashcardDto";
-export {
-  CARD_TYPE_INFO,
-  CARD_TYPES,
-  CardType,
-  type CardTypeInfo,
-} from "@/shared/classes/Flashcard/CardType";
-// New card model. Replaces Flashcard/ once definition and concept move to it.
-export type {
-  EditProps,
-  Flashcard,
-  QuizBackProps,
-  QuizFrontProps,
-  StudyProps,
-} from "./Card/Flashcard";
-export type { CardTypeDefinition } from "./Card/CardTypeDefinition";
-export type { CardTypeId, FlashcardData } from "./Card/FlashcardData";
-export type { GradeResult } from "./Card/GradeResult";
-export type { RenderContext } from "./Card/RenderContext";
-export type { ValidationIssue } from "./Card/ValidationIssue";
 export type { CardToHost, HostToCard } from "./CustomCard/CardMessages";
 export type { CardView, CardViewState } from "./CustomCard/CardViewState";
 export type { CustomCardManifest } from "./CustomCard/CustomCardManifest";
@@ -35,8 +14,6 @@ export {
   ContentFormat,
   type ContentFormatInfo,
 } from "./content/ContentFormat";
-export { BaseDeck } from "./Deck/BaseDeck";
-export type { DeckDto } from "./Deck/DeckDto";
 export { StudySession } from "./Quiz/StudySession";
 export {
   QuizAttempt,
@@ -63,3 +40,5 @@ export {
   formatForFile,
   jsonDeckFormat,
 } from "./DeckFile/formats";
+export { DeckInstance } from "@/shared/classes/Deck/DeckInstance";
+export type { DeckDto } from "@/shared/classes/Deck/DeckInstance";
