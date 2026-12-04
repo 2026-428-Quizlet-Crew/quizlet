@@ -12,6 +12,13 @@ import {
 import { ZipArchive } from "@/shared/classes/ZipArchive";
 import { newId } from "@/shared/types/UUID";
 import { Observable } from "./Observable";
+import { DeckInstance, type DeckDto } from "@/shared/classes/Deck/DeckInstance";
+import { CustomCardTypeDefinition } from "@/shared/classes/CustomCard/CustomCardTypeDefinition";
+import {
+  customCardBundleSignature,
+  decodeCustomCardPackages,
+  encodeCustomCardPackage,
+} from "@/shared/classes/CustomCard/CustomCardPackage";
 
 export interface CustomCardLibraryState {
   status: "loading" | "ready" | "error";
@@ -107,7 +114,16 @@ export class CustomCardService extends Observable {
   }
   private check(bundle: CustomCardBundle): boolean {
     const existing = this.installed.get(bundle.manifest.id);
-    if (existing?.signature === JSON.stringify(bundle)) return false;
+    if (existing?.signature === customCardBundleSignature(bundle)) return false;
+    const registered = cardTypes[bundle.manifest.id];
+    if (
+      !existing &&
+      Object.hasOwn(cardTypes, bundle.manifest.id) &&
+      registered instanceof CustomCardTypeDefinition &&
+      customCardBundleSignature(registered.bundle) ===
+        customCardBundleSignature(bundle)
+    )
+      return false;
     if (existing || Object.hasOwn(cardTypes, bundle.manifest.id))
       throw new Error(
         `Card type "${bundle.manifest.id}" is already installed with different source or metadata. Use a new type id for an incompatible package.`,
@@ -118,9 +134,121 @@ export class CustomCardService extends Observable {
     if (!this.check(bundle)) return;
     const remove = registerCustomCardType(bundle.manifest, bundle.code);
     this.installed.set(bundle.manifest.id, {
-      signature: JSON.stringify(bundle),
+      signature: customCardBundleSignature(bundle),
       remove,
     });
+  }
+
+  /** Capture each used implementation once, regardless of which deck uploaded it. */
+  async prepareDeck(deck: DeckInstance): Promise<DeckInstance> {
+    await this.ready();
+    const packages = [];
+    const embedded = decodeCustomCardPackages(deck.customCards);
+    const types = new Set(deck.cards.map((card) => card.cardType));
+    for (const type of types) {
+      const definition = Object.hasOwn(cardTypes, type)
+        ? cardTypes[type]
+        : undefined;
+      if (!definition)
+        throw new Error(`Cannot save missing card type "${type}".`);
+      if (definition.builtIn) continue;
+      if (!(definition instanceof CustomCardTypeDefinition))
+        throw new Error(`Cannot save implementation for card type "${type}".`);
+      if (
+        deck.cards.some(
+          (card) =>
+            card.cardType === type &&
+            card.toDto().version !== definition.version,
+        )
+      )
+        throw new Error(
+          `Cannot save unsupported version of card type "${type}".`,
+        );
+      const original = embedded.find(
+        ({ bundle }) =>
+          customCardBundleSignature(bundle) ===
+          customCardBundleSignature(definition.bundle),
+      );
+      if (original) {
+        packages.push(encodeCustomCardPackage(original.name, original.files));
+        continue;
+      }
+      const archive = this.state.archives.find((value) => {
+        try {
+          const bundle = parseCustomCardPackage(value.files);
+          return (
+            bundle !== null &&
+            customCardBundleSignature(bundle) ===
+              customCardBundleSignature(definition.bundle)
+          );
+        } catch {
+          return false;
+        }
+      });
+      if (archive)
+        packages.push(encodeCustomCardPackage(archive.name, archive.files));
+      else {
+        // Also support definitions installed directly through the registry API.
+        const encode = (text: string) => new TextEncoder().encode(text);
+        packages.push(
+          encodeCustomCardPackage(`${type}.zip`, [
+            {
+              path: "manifest.json",
+              content: encode(JSON.stringify(definition.bundle.manifest)),
+            },
+            {
+              path: definition.bundle.manifest.entry,
+              content: encode(definition.bundle.code),
+            },
+          ]),
+        );
+      }
+    }
+    await this.installDeckPackages({ ...deck.toDto(), customCards: packages });
+    return new DeckInstance({ ...deck, customCards: packages });
+  }
+
+  /** Restore portable packages before a repository or import hydrates its cards. */
+  installDeckPackages(
+    deck: Pick<DeckDto, "id" | "customCards">,
+  ): Promise<void> {
+    const operation = this.queue.then(async () => {
+      await this.ready();
+      const packages = decodeCustomCardPackages(deck.customCards);
+      // Check every conflict before writing any of this deck's packages.
+      for (const { bundle } of packages) this.check(bundle);
+      for (const pkg of packages) {
+        const encoded = JSON.stringify(
+          encodeCustomCardPackage(pkg.name, pkg.files),
+        );
+        const existing = this.state.archives.some(
+          (archive) =>
+            archive.deckId === deck.id &&
+            JSON.stringify(
+              encodeCustomCardPackage(archive.name, archive.files),
+            ) === encoded,
+        );
+        if (existing) {
+          this.install(pkg.bundle);
+          continue;
+        }
+        const archive: CustomCardArchive = {
+          id: newId(),
+          deckId: deck.id,
+          name: pkg.name,
+          files: pkg.files,
+          importedAt: Date.now(),
+        };
+        await this.repository.save(archive);
+        this.install(pkg.bundle);
+        this.update({
+          ...this.state,
+          archives: [...this.state.archives, archive],
+        });
+      }
+    });
+    this.queue = operation.catch(() => {});
+    return operation;
   }
 
   importArchive(deckId: string, file: File): Promise<CustomCardArchive> {

@@ -3,6 +3,7 @@ import {
   DECK_FILE_FORMATS,
   formatForFile,
   type ImportResult,
+  jsonDeckFormat,
 } from "@/shared/classes";
 import {
   CloudDeckRepository,
@@ -15,6 +16,7 @@ import type { UUID } from "@/shared/types/UUID";
 import { AuthService } from "./auth/AuthService";
 import { Observable } from "./Observable";
 import { CustomCardService } from "./CustomCardService";
+import type { DeckDto } from "@/shared/classes/Deck/DeckInstance";
 
 /** What a DeckService is built from. Swappable in tests via {@link DeckService.resetForTests}. */
 export interface DeckServiceDependencies {
@@ -23,16 +25,28 @@ export interface DeckServiceDependencies {
   cloud: (user: User) => DeckRepository;
   customCards: {
     ready(): Promise<void>;
+    prepareDeck(deck: DeckInstance): Promise<DeckInstance>;
+    installDeckPackages(
+      deck: Pick<DeckDto, "id" | "customCards">,
+    ): Promise<void>;
     subscribe?(listener: () => void): () => void;
   };
 }
 
-const defaultDependencies = (): DeckServiceDependencies => ({
-  auth: AuthService.getInstance(),
-  local: new LocalStorageDeckRepository(),
-  cloud: (user) => new CloudDeckRepository(user),
-  customCards: CustomCardService.getInstance(),
-});
+const defaultDependencies = (
+  customCards: DeckServiceDependencies["customCards"] = CustomCardService.getInstance(),
+): DeckServiceDependencies => {
+  return {
+    auth: AuthService.getInstance(),
+    local: new LocalStorageDeckRepository((dto) =>
+      dto.customCards === undefined
+        ? Promise.resolve()
+        : customCards.installDeckPackages(dto),
+    ),
+    cloud: (user) => new CloudDeckRepository(user),
+    customCards,
+  };
+};
 
 export class DeckService extends Observable {
   private static instance: DeckService | null = null;
@@ -75,9 +89,13 @@ export class DeckService extends Observable {
   ): DeckService {
     DeckService.instance?.unsubscribeAuth();
     DeckService.instance?.unsubscribeCustomCards();
+    const customCards = overrides.customCards ?? {
+      ready: async () => {},
+      prepareDeck: async (deck: DeckInstance) => deck,
+      installDeckPackages: async () => {},
+    };
     DeckService.instance = new DeckService({
-      ...defaultDependencies(),
-      customCards: { ready: async () => {} },
+      ...defaultDependencies(customCards),
       ...overrides,
     });
     return DeckService.instance;
@@ -105,11 +123,18 @@ export class DeckService extends Observable {
   }
 
   async save(deck: DeckInstance, previous?: StorageLocation): Promise<void> {
-    await this.repository(deck.storage).save(deck);
+    const repository = this.repository(deck.storage);
+    const prepared = await this.customCards.prepareDeck(deck);
+    await repository.save(prepared);
     if (previous && previous !== deck.storage) {
       await this.repository(previous).delete(deck.id);
     }
     this.changed();
+  }
+
+  async export(deck: DeckInstance): Promise<void> {
+    const prepared = await this.customCards.prepareDeck(deck);
+    jsonDeckFormat.export(prepared.toDto());
   }
 
   async delete(deck: DeckInstance): Promise<void> {
@@ -139,8 +164,12 @@ export class DeckService extends Observable {
     const imported: ImportResult = { decks: [], errors: [...result.errors] };
     for (const dto of result.decks) {
       try {
-        await repo.save(DeckInstance.fromDto(dto));
-        imported.decks.push(dto);
+        await this.customCards.installDeckPackages(dto);
+        const prepared = await this.customCards.prepareDeck(
+          DeckInstance.fromDto(dto),
+        );
+        await repo.save(prepared);
+        imported.decks.push(prepared.toDto());
       } catch (error) {
         imported.errors.push(
           `Could not save "${dto.name}": ${error instanceof Error ? error.message : String(error)}`,

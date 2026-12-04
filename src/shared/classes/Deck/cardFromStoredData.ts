@@ -1,5 +1,6 @@
 import { cardTypes } from "../Cards/CardTypes";
 import type { Flashcard } from "@/shared/types/Card/Flashcard";
+import type { CardTypeDefinition } from "@/shared/types/Card/CardTypeDefinition";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -8,6 +9,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 export const cardFromStoredData = (
   value: unknown,
   where: string,
+  definitions: Readonly<Record<string, CardTypeDefinition>> = cardTypes,
 ): Flashcard => {
   if (!isRecord(value)) throw new Error(`${where} is not a card object.`);
 
@@ -16,10 +18,10 @@ export const cardFromStoredData = (
   if (typeof cardType !== "string" || !cardType) {
     throw new Error(`${where} does not declare a card type.`);
   }
-  if (!Object.hasOwn(cardTypes, cardType)) {
+  if (!Object.hasOwn(definitions, cardType)) {
     throw new Error(`${where} uses unsupported card type "${cardType}".`);
   }
-  const definition = cardTypes[cardType];
+  const definition = definitions[cardType];
   let data: unknown = value;
 
   if (legacy) {

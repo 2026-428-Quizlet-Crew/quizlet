@@ -5,7 +5,7 @@ import type {
   CustomCardImporter,
 } from "../types/ZipImportExportInterfaces";
 
-const validatePath = (path: string): void => {
+export const validateArchivePath = (path: string): void => {
   if (
     !path ||
     /[\\:\0]/.test(path) ||
@@ -25,7 +25,7 @@ export class ZipArchive implements CustomCardImporter, CustomCardExporter {
     for (const entry of Object.values(archive.files)) {
       if (entry.dir) continue;
       // Validate the original path before JSZip's path sanitization can hide it.
-      validatePath(entry.unsafeOriginalName ?? entry.name);
+      validateArchivePath(entry.unsafeOriginalName ?? entry.name);
       files.push({
         path: entry.name,
         content: await entry.async("uint8array"),
@@ -38,7 +38,7 @@ export class ZipArchive implements CustomCardImporter, CustomCardExporter {
     const archive = new JSZip();
     const paths = new Set<string>();
     for (const file of files) {
-      validatePath(file.path);
+      validateArchivePath(file.path);
       if (paths.has(file.path)) {
         throw new Error(`Duplicate archive file path: ${file.path}`);
       }

@@ -10,22 +10,30 @@ type StoredDeckDtos = Record<UUID, DeckDto>;
 export class LocalStorageDeckRepository implements DeckRepository {
   readonly location = StorageLocation.Local;
 
+  constructor(private readonly beforeLoad?: (deck: DeckDto) => Promise<void>) {}
+
+  private async hydrate(dto: DeckDto): Promise<DeckInstance> {
+    await this.beforeLoad?.(dto);
+    return DeckInstance.fromDto(dto);
+  }
+
   /** Skips (and logs) a deck that can't be loaded, so the rest still list. */
   async list(): Promise<DeckInstance[]> {
-    return Object.values(this.read()).flatMap((dto) => {
+    const decks: DeckInstance[] = [];
+    for (const dto of Object.values(this.read())) {
       try {
-        return [DeckInstance.fromDto(dto)];
+        decks.push(await this.hydrate(dto));
       } catch (error) {
         console.error(`Could not load deck "${dto.name}"; skipping it.`, error);
-        return [];
       }
-    });
+    }
+    return decks;
   }
 
   async get(id: UUID): Promise<DeckInstance | null> {
     const decks = this.read();
     const dto = Object.hasOwn(decks, id) ? decks[id] : null;
-    return dto ? DeckInstance.fromDto(dto) : null;
+    return dto ? this.hydrate(dto) : null;
   }
 
   async save(deck: DeckInstance): Promise<void> {

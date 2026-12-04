@@ -11,6 +11,7 @@ import { StorageLocation } from "@/shared/types/StorageLocation";
 import { useDeckVersion } from "./useDeckVersion";
 import { useDeckList } from "./useDeckList";
 import DeckList from "@/app/home/DeckList";
+import userEvent from "@testing-library/user-event";
 
 jest.mock("./useDeckVersion", () => ({ useDeckVersion: jest.fn(() => 0) }));
 
@@ -112,4 +113,30 @@ test("the home list shows saved legacy decks and logs unsupported cards", async 
   );
   expect(screen.queryByText("Saved biology")).not.toBeInTheDocument();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+test("the export button reports failed package preparation and allows retry", async () => {
+  const deck = DeckInstance.create({
+    name: "Export test",
+    cards: [],
+    belongs_to: null,
+    storage: StorageLocation.Local,
+  });
+  jest.spyOn(DeckService.getInstance(), "list").mockResolvedValue([deck]);
+  const exportDeck = jest
+    .spyOn(DeckService.getInstance(), "export")
+    .mockRejectedValueOnce(new Error("Package storage failed"))
+    .mockResolvedValueOnce(undefined);
+  render(<DeckList />);
+  const button = await screen.findByRole("button", { name: "Export" });
+  await userEvent.click(button);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Package storage failed",
+  );
+  expect(button).toBeEnabled();
+  await userEvent.click(button);
+  await waitFor(() =>
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument(),
+  );
+  expect(exportDeck).toHaveBeenCalledTimes(2);
 });

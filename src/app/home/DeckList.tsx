@@ -1,14 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { jsonDeckFormat } from "@/shared/classes";
+import { useState } from "react";
 import { buttonStyles } from "@/components/ui";
 import { useDeckList } from "@/hooks/useDeckList";
 import { STORAGE_LOCATION_INFO } from "@/shared/types/StorageLocation";
 import StudyMenu from "./StudyMenu";
+import { useExportDeck } from "@/hooks/useExportDeck";
 
 const DeckList = () => {
   const { decks, error, retry } = useDeckList();
+  const exportDeck = useExportDeck();
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState<string | null>(null);
+  const download = async (deck: NonNullable<typeof decks>[number]) => {
+    setExportError(null);
+    setExporting(deck.id);
+    try {
+      await exportDeck(deck);
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setExporting(null);
+    }
+  };
 
   if (error)
     return (
@@ -37,38 +52,42 @@ const DeckList = () => {
   }
 
   return (
-    <ul className="flex flex-col gap-3">
-      {decks.map((deck) => (
-        <li
-          key={deck.id}
-          className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
-        >
-          <div>
-            <p className="font-semibold">{deck.name}</p>
-            <p className="text-sm text-slate-500">
-              {deck.cards.length} {deck.cards.length === 1 ? "card" : "cards"} ·{" "}
-              {STORAGE_LOCATION_INFO[deck.storage].label}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => jsonDeckFormat.export(deck.toDto())}
-              className={buttonStyles.danger}
-            >
-              Export
-            </button>
-            <Link
-              href={`/decks/${deck.id}/edit`}
-              className={buttonStyles.secondary}
-            >
-              Edit
-            </Link>
-            <StudyMenu deckId={deck.id} />
-          </div>
-        </li>
-      ))}
-    </ul>
+    <>
+      {exportError && <p role="alert">Could not export deck: {exportError}</p>}
+      <ul className="flex flex-col gap-3">
+        {decks.map((deck) => (
+          <li
+            key={deck.id}
+            className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+          >
+            <div>
+              <p className="font-semibold">{deck.name}</p>
+              <p className="text-sm text-slate-500">
+                {deck.cards.length} {deck.cards.length === 1 ? "card" : "cards"}{" "}
+                · {STORAGE_LOCATION_INFO[deck.storage].label}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => void download(deck)}
+                disabled={exporting !== null}
+                className={buttonStyles.danger}
+              >
+                Export
+              </button>
+              <Link
+                href={`/decks/${deck.id}/edit`}
+                className={buttonStyles.secondary}
+              >
+                Edit
+              </Link>
+              <StudyMenu deckId={deck.id} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 };
 

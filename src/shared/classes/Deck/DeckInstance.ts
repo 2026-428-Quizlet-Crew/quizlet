@@ -16,6 +16,7 @@ export class DeckInstance implements Deck {
   readonly cards: Flashcard[];
   readonly created_at: number;
   readonly updated_at: number;
+  readonly customCards?: Deck["customCards"];
 
   constructor(deck: Deck) {
     this.id = deck.id;
@@ -25,6 +26,7 @@ export class DeckInstance implements Deck {
     this.cards = deck.cards;
     this.created_at = deck.created_at;
     this.updated_at = deck.updated_at;
+    if (deck.customCards?.length) this.customCards = deck.customCards;
   }
 
   static create(
