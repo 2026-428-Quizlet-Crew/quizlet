@@ -43,3 +43,4 @@ export {
   formatForFile,
   jsonDeckFormat,
 } from "./DeckFile/formats";
+export { ZipArchive } from "./ZipArchive";
