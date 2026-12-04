@@ -129,9 +129,15 @@ describe("LocalStorageDeckRepository hydration", () => {
     async (cardType) => {
       const raw = store([{ ...modernCard(), cardType }]);
       const repository = new LocalStorageDeckRepository();
-      await expect(repository.list()).rejects.toThrow(
-        `Deck "Saved biology", card 1 uses unsupported card type "${cardType}".`,
+      const error = jest.spyOn(console, "error").mockImplementation(() => {});
+      await expect(repository.list()).resolves.toEqual([]);
+      expect(error).toHaveBeenCalledWith(
+        'Could not load deck "Saved biology"; skipping it.',
+        expect.objectContaining({
+          message: `Deck "Saved biology", card 1 uses unsupported card type "${cardType}".`,
+        }),
       );
+      error.mockRestore();
       await expect(repository.get(metadata.id)).rejects.toThrow(
         "unsupported card type",
       );
@@ -157,10 +163,52 @@ describe("LocalStorageDeckRepository hydration", () => {
     "rejects malformed or incompatible card data without modifying it: %j",
     async (card, message) => {
       const raw = store([card]);
-      await expect(new LocalStorageDeckRepository().list()).rejects.toThrow(
-        message,
-      );
+      await expect(
+        new LocalStorageDeckRepository().get(metadata.id),
+      ).rejects.toThrow(message);
       expect(localStorage.getItem(key)).toBe(raw);
     },
   );
+});
+
+const STORAGE_KEY = "quizlet-bb.decks";
+
+const deck = (id: string, name: string, cards: unknown[]) => ({
+  id,
+  name,
+  belongs_to: null,
+  storage: "local",
+  cards,
+  created_at: 1,
+  updated_at: 1,
+});
+
+describe("LocalStorageDeckRepository", () => {
+  beforeEach(() => window.localStorage.clear());
+
+  test("lists the decks it can load and skips one it can't", async () => {
+    const error = jest.spyOn(console, "error").mockImplementation(() => {});
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        good: deck("good", "Old but fine", [
+          {
+            id: "c1",
+            type: "definition",
+            question: { format: "plain", source: "Q" },
+            answer: { format: "plain", source: "A" },
+          },
+        ]),
+        bad: deck("bad", "Broken", [{ id: "c2", cardType: "hologram" }]),
+      }),
+    );
+
+    const decks = await new LocalStorageDeckRepository().list();
+
+    expect(decks.map((d) => d.name)).toEqual(["Old but fine"]);
+    expect(error).toHaveBeenCalledWith(
+      'Could not load deck "Broken"; skipping it.',
+      expect.any(Error),
+    );
+  });
 });

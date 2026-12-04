@@ -10,8 +10,8 @@ import { cardLabel, cardRenderContext } from "./cardPresentation";
 
 interface QuizCardProps {
   card: Flashcard;
-  response: CardResponse | null;
-  onSubmit: (response: Json) => Promise<void>;
+  entry: CardResponse | null;
+  onSubmit: (response: Json) => void | Promise<void>;
 }
 
 const message = (error: unknown) =>
@@ -24,7 +24,11 @@ const CardFront = ({
   <>{card.renderQuizFront(props)}</>
 );
 
-export const QuizCard = ({ card, response, onSubmit }: QuizCardProps) => {
+export const QuizCard = ({
+  card,
+  entry: response,
+  onSubmit,
+}: QuizCardProps) => {
   const [draft, setDraft] = useState<{
     card: Flashcard;
     response: Json;
@@ -149,11 +153,13 @@ export const QuizCard = ({ card, response, onSubmit }: QuizCardProps) => {
       front={front}
       back={
         response
-          ? card.renderQuizBack({
-              response: response.response,
-              result: response.result,
-              ctx,
-            })
+          ? response.result
+            ? card.renderQuizBack({
+                response: response.response,
+                result: response.result,
+                ctx,
+              })
+            : card.renderStudyBack({ ctx })
           : null
       }
       revealed={response !== null}

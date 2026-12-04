@@ -11,8 +11,16 @@ import type {
 import type { GradeResult } from "@/shared/types/Card/GradeResult";
 import type { ValidationIssue } from "@/shared/types/Card/ValidationIssue";
 import { newId, type UUID } from "@/shared/types/UUID";
+import { predictConceptScore } from "@/shared/grading/conceptModel";
+import { MAX_CONCEPT_SCORE, scoreToStars } from "@/shared/grading/scoreToStars";
 
 type ConceptCardDto = FlashcardDto<string, string>;
+
+/** 3/5 or better counts as correct; 1–2 is a missed card. */
+const PASSING_SCORE = 3;
+
+const normalize = (text: string): string =>
+  text.trim().replace(/\s+/g, " ").toLowerCase();
 
 const contentIssues = (question: string, answer: string): ValidationIssue[] => {
   const issues: ValidationIssue[] = [];
@@ -100,21 +108,22 @@ export class ConceptFlashcard extends Flashcard<string, string, string> {
     return "";
   }
 
+  /**
+   * Scores the answer 1–5 with the ASAG model by comparing it to this card's
+   * answer. The quiz shows it as "n/5" and the student can change it. An exact
+   * match (ignoring case and spacing) gets 5 without running the model. Rejects
+   * if the model can't load (e.g. offline), so the student grades it instead.
+   */
   async grade(response: string): Promise<GradeResult> {
-    // TODO: Replace this scaffold's exact-match grader with Connor's grader.
-    // The old concept flow self-grades with stars; GradeResult currently cannot
-    // represent a pending self-grade or request one from the quiz back.
-    if (response === this.answer) {
-      return {
-        correct: true,
-        score: 100,
-      } satisfies GradeResult;
-    } else {
-      return {
-        correct: false,
-        score: 0,
-      } satisfies GradeResult;
-    }
+    const score =
+      normalize(response) === normalize(this.answer)
+        ? MAX_CONCEPT_SCORE
+        : scoreToStars(await predictConceptScore(response, this.answer));
+    return {
+      correct: score >= PASSING_SCORE,
+      score,
+      maxScore: MAX_CONCEPT_SCORE,
+    } satisfies GradeResult;
   }
 
   renderEdit({ value, onChange }: EditProps<string, string>) {

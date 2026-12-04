@@ -5,7 +5,6 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { DeckService } from "@/service";
 import { DeckInstance } from "@/shared/classes/Deck/DeckInstance";
 import { StorageLocation } from "@/shared/types/StorageLocation";
@@ -62,7 +61,7 @@ test("an old list response cannot replace newer data", async () => {
   expect(result.current.decks).toEqual([]);
 });
 
-test("the home list shows saved legacy decks and renders a retryable error for unsupported cards", async () => {
+test("the home list shows saved legacy decks and logs unsupported cards", async () => {
   const key = "quizlet-bb.decks";
   const deck = {
     id: "deck-1",
@@ -96,13 +95,21 @@ test("the home list shows saved legacy decks and renders a retryable error for u
       },
     }),
   );
+  const error = jest.spyOn(console, "error").mockImplementation(() => {});
   render(<DeckList />);
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    'unsupported card type "missing-plugin"',
+  await waitFor(() =>
+    expect(error).toHaveBeenCalledWith(
+      'Could not load deck "Saved biology"; skipping it.',
+      expect.objectContaining({
+        message: expect.stringContaining(
+          'unsupported card type "missing-plugin"',
+        ),
+      }),
+    ),
   );
-  expect(screen.queryByText("Loading decks…")).not.toBeInTheDocument();
-  localStorage.setItem(key, raw);
-  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-  expect(await screen.findByText("Saved biology")).toBeInTheDocument();
+  await waitFor(() =>
+    expect(screen.queryByText("Loading decks…")).not.toBeInTheDocument(),
+  );
+  expect(screen.queryByText("Saved biology")).not.toBeInTheDocument();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });

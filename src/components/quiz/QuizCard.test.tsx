@@ -74,7 +74,7 @@ describe("QuizCard", () => {
     const first = card();
     const empty = jest.spyOn(first, "emptyResponse");
     const onSubmit = jest.fn(async () => {});
-    render(<QuizCard card={first} response={null} onSubmit={onSubmit} />);
+    render(<QuizCard card={first} entry={null} onSubmit={onSubmit} />);
     const input = await screen.findByRole("textbox", { name: "Your answer" });
     const submit = screen.getByRole("button", { name: "Submit" });
     expect(empty).toHaveBeenCalledTimes(1);
@@ -88,7 +88,7 @@ describe("QuizCard", () => {
   test("supports false responses and a card changing then submitting in the same event", async () => {
     const onSubmit = jest.fn(async () => {});
     render(
-      <QuizCard card={new BooleanCard()} response={null} onSubmit={onSubmit} />,
+      <QuizCard card={new BooleanCard()} entry={null} onSubmit={onSubmit} />,
     );
     await userEvent.click(await screen.findByRole("button", { name: "False" }));
     expect(onSubmit).toHaveBeenCalledWith(false);
@@ -100,10 +100,10 @@ describe("QuizCard", () => {
     render(
       <QuizCard
         card={first}
-        response={{
+        entry={{
           response: "ribosome",
           result: { correct: false, score: 0 },
-          stars: null,
+          overridden: false,
         }}
         onSubmit={jest.fn()}
       />,
@@ -127,7 +127,7 @@ describe("QuizCard", () => {
           finish = resolve;
         }),
     );
-    render(<QuizCard card={card()} response={null} onSubmit={onSubmit} />);
+    render(<QuizCard card={card()} entry={null} onSubmit={onSubmit} />);
     const input = await screen.findByRole("textbox");
     await userEvent.type(input, "x{Enter}");
     expect(screen.getByRole("button", { name: "Grading…" })).toBeDisabled();
@@ -142,7 +142,7 @@ describe("QuizCard", () => {
       .fn()
       .mockRejectedValueOnce(new Error("Offline"))
       .mockResolvedValue(undefined);
-    render(<QuizCard card={card()} response={null} onSubmit={onSubmit} />);
+    render(<QuizCard card={card()} entry={null} onSubmit={onSubmit} />);
     const input = await screen.findByRole("textbox");
     await userEvent.type(input, "x{Enter}");
     expect(await screen.findByRole("alert")).toHaveTextContent("Offline");
@@ -160,7 +160,7 @@ describe("QuizCard", () => {
       .spyOn(first, "emptyResponse")
       .mockRejectedValueOnce(new Error("Not ready"))
       .mockResolvedValue("");
-    render(<QuizCard card={first} response={null} onSubmit={jest.fn()} />);
+    render(<QuizCard card={first} entry={null} onSubmit={jest.fn()} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Not ready");
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("textbox")).toHaveValue("");
@@ -175,11 +175,67 @@ describe("QuizCard", () => {
       }),
     );
     const { rerender } = render(
-      <QuizCard card={first} response={null} onSubmit={jest.fn()} />,
+      <QuizCard card={first} entry={null} onSubmit={jest.fn()} />,
     );
-    rerender(<QuizCard card={card()} response={null} onSubmit={jest.fn()} />);
+    rerender(<QuizCard card={card()} entry={null} onSubmit={jest.fn()} />);
     expect(await screen.findByRole("textbox")).toHaveValue("");
     await act(async () => finish("stale response"));
     expect(screen.getByRole("textbox")).toHaveValue("");
+  });
+});
+
+describe("QuizCard asynchronous results", () => {
+  test("submits the typed answer with Enter", async () => {
+    const onSubmit = jest.fn();
+    render(<QuizCard card={card()} entry={null} onSubmit={onSubmit} />);
+
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Your answer" }),
+      "mitochondria{Enter}",
+    );
+
+    expect(onSubmit).toHaveBeenCalledWith("mitochondria");
+  });
+
+  test("disables Submit until something is typed", async () => {
+    const onSubmit = jest.fn();
+    render(<QuizCard card={card()} entry={null} onSubmit={onSubmit} />);
+    await screen.findByRole("textbox");
+    const submit = screen.getByRole("button", { name: "Submit" });
+
+    expect(submit).toBeDisabled();
+    await userEvent.type(await screen.findByRole("textbox"), "x");
+    expect(submit).toBeEnabled();
+    await userEvent.click(submit);
+    expect(onSubmit).toHaveBeenCalledWith("x");
+  });
+
+  test("shows the answer while grading, then the card's result", () => {
+    const { rerender } = render(
+      <QuizCard
+        card={card()}
+        entry={{ response: "ribosome", result: null, overridden: false }}
+        onSubmit={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Mitochondria")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Submit" }),
+    ).not.toBeInTheDocument();
+
+    rerender(
+      <QuizCard
+        card={card()}
+        entry={{
+          response: "ribosome",
+          result: { score: 1, maxScore: 5, correct: false },
+          overridden: false,
+        }}
+        onSubmit={jest.fn()}
+      />,
+    );
+    expect(screen.getByText("Mitochondria")).toBeInTheDocument();
+    expect(screen.getByText("ribosome")).toBeInTheDocument();
   });
 });

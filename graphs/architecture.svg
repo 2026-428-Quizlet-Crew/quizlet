@@ -12,7 +12,7 @@
 <g id="clust1" class="cluster">
 <title>cluster_src</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M20,-8C20,-8 345.03,-8 345.03,-8 351.03,-8 357.03,-14 357.03,-20 357.03,-20 357.03,-63 357.03,-63 357.03,-69 351.03,-75 345.03,-75 345.03,-75 20,-75 20,-75 14,-75 8,-69 8,-63 8,-63 8,-20 8,-20 8,-14 14,-8 20,-8"/>
-<text xml:space="preserve" text-anchor="middle" x="182.51" y="-62.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">src</text>
+<text xml:space="preserve" text-anchor="middle" x="182.51" y="-62.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">src</text>
 </g>
 <!-- src/app -->
 <g id="node1" class="node">
@@ -22,7 +22,7 @@
 <polyline fill="none" stroke="#8068c0" points="67.91,-39.31 16,-39.31"/>
 <polyline fill="none" stroke="#8068c0" points="67.91,-39.31 67.91,-22.6"/>
 <polyline fill="none" stroke="#8068c0" points="67.91,-39.31 70,-41.4"/>
-<text xml:space="preserve" text-anchor="start" x="35.49" y="-28.4" font-family="Helvetica,sans-Serif" font-size="9.00">app</text>
+<text xml:space="preserve" text-anchor="start" x="35.49" y="-28.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">app</text>
 </a>
 </g>
 </g>
@@ -34,7 +34,7 @@
 <polyline fill="none" stroke="#4f9e63" points="212.94,-39.31 161.03,-39.31"/>
 <polyline fill="none" stroke="#4f9e63" points="212.94,-39.31 212.94,-22.6"/>
 <polyline fill="none" stroke="#4f9e63" points="212.94,-39.31 215.03,-41.4"/>
-<text xml:space="preserve" text-anchor="start" x="176.02" y="-28.4" font-family="Helvetica,sans-Serif" font-size="9.00">hooks</text>
+<text xml:space="preserve" text-anchor="start" x="176.02" y="-28.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">hooks</text>
 </a>
 </g>
 </g>
@@ -52,7 +52,7 @@
 <polyline fill="none" stroke="#4f86c6" points="145.94,-46.31 83,-46.31"/>
 <polyline fill="none" stroke="#4f86c6" points="145.94,-46.31 145.94,-29.6"/>
 <polyline fill="none" stroke="#4f86c6" points="145.94,-46.31 148.03,-48.4"/>
-<text xml:space="preserve" text-anchor="start" x="91" y="-35.4" font-family="Helvetica,sans-Serif" font-size="9.00">components</text>
+<text xml:space="preserve" text-anchor="start" x="91" y="-35.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">components</text>
 </a>
 </g>
 </g>
@@ -70,7 +70,7 @@
 <polyline fill="none" stroke="#d0833a" points="279.94,-39.31 228.03,-39.31"/>
 <polyline fill="none" stroke="#d0833a" points="279.94,-39.31 279.94,-22.6"/>
 <polyline fill="none" stroke="#d0833a" points="279.94,-39.31 282.03,-41.4"/>
-<text xml:space="preserve" text-anchor="start" x="240.78" y="-28.4" font-family="Helvetica,sans-Serif" font-size="9.00">service</text>
+<text xml:space="preserve" text-anchor="start" x="240.78" y="-28.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">service</text>
 </a>
 </g>
 </g>
@@ -94,7 +94,7 @@
 <polyline fill="none" stroke="#c4608a" points="346.94,-39.31 295.03,-39.31"/>
 <polyline fill="none" stroke="#c4608a" points="346.94,-39.31 346.94,-22.6"/>
 <polyline fill="none" stroke="#c4608a" points="346.94,-39.31 349.03,-41.4"/>
-<text xml:space="preserve" text-anchor="start" x="307.02" y="-28.4" font-family="Helvetica,sans-Serif" font-size="9.00">storage</text>
+<text xml:space="preserve" text-anchor="start" x="307.02" y="-28.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">storage</text>
 </a>
 </g>
 </g>

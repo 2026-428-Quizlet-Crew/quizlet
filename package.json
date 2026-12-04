@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-ort.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-ort.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . && tsc --noEmit && depcruise . --output-type err-long",
@@ -12,10 +14,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "jest",
+    "test:model": "node --experimental-vm-modules node_modules/jest/bin/jest.js src/shared/grading/conceptModel",
     "prepare": "node install-hooks.mjs"
   },
   "dependencies": {
+    "@huggingface/tokenizers": "^0.2.0",
     "next": "^16.5.0",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

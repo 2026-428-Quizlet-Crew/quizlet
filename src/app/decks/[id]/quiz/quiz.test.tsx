@@ -8,6 +8,11 @@ import type { GradeResult } from "@/shared/types/Card/GradeResult";
 import { StorageLocation } from "@/shared/types/StorageLocation";
 import { QuizRunner } from "./quiz";
 
+jest.mock("@/shared/grading/conceptModel", () => ({
+  loadConceptModel: jest.fn(async () => ({})),
+  predictConceptScore: jest.fn(async () => 0),
+}));
+
 const definition = () =>
   new DefinitionFlashcard(
     "definition",
@@ -23,7 +28,7 @@ const deckOf = (...cards: Flashcard[]) =>
   });
 
 describe("QuizRunner", () => {
-  test("runs both built-ins, preserves concept self-grading and reviews missed cards", async () => {
+  test("runs both built-ins, allows overriding concept grading and reviews missed cards", async () => {
     const concept = new ConceptFlashcard(
       "concept",
       "Why is the sky blue?",
@@ -35,18 +40,17 @@ describe("QuizRunner", () => {
     await user.type(await screen.findByRole("textbox"), "mitochondria{Enter}");
     await user.click(await screen.findByRole("button", { name: "Next card" }));
     await user.type(await screen.findByRole("textbox"), "No idea{Enter}");
-    expect(screen.getByRole("button", { name: "Next card" })).toBeDisabled();
-    await user.click(screen.getByRole("radio", { name: "2 stars" }));
+    await user.click(await screen.findByRole("radio", { name: "2 stars" }));
     await user.click(screen.getByRole("button", { name: "Next card" }));
     expect(screen.getByText("You finished the deck!")).toBeInTheDocument();
-    expect(screen.getByText("Correct: 1 / 2")).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 cards correct")).toBeInTheDocument();
     expect(screen.getByText("Missed (1)")).toBeInTheDocument();
     expect(screen.getByText("Rayleigh scattering")).toBeInTheDocument();
     expect(screen.getByText("No idea")).toBeInTheDocument();
     expect(back).toHaveBeenLastCalledWith(
       expect.objectContaining({
         response: "No idea",
-        result: { correct: false, score: 40 },
+        result: { correct: false, score: 2, maxScore: 5 },
       }),
     );
     await user.click(screen.getByRole("button", { name: "Study again" }));
@@ -60,11 +64,11 @@ describe("QuizRunner", () => {
     await user.type(await screen.findByRole("textbox"), "ribosome{Enter}");
     await user.click(screen.getByRole("button", { name: "Yes" }));
     await user.click(screen.getByRole("button", { name: "Next card" }));
-    expect(screen.getByText("Correct: 1 / 1")).toBeInTheDocument();
+    expect(screen.getByText("1 of 1 card correct")).toBeInTheDocument();
     expect(screen.getByText("You didn't miss any!")).toBeInTheDocument();
   });
 
-  test("a late grade cannot replace an attempt after navigation", async () => {
+  test("a late grade updates its answer without changing the current card", async () => {
     const slow = definition();
     let finish!: (result: GradeResult) => void;
     jest.spyOn(slow, "grade").mockReturnValue(
@@ -77,12 +81,12 @@ describe("QuizRunner", () => {
     await user.type(await screen.findByRole("textbox"), "mitochondria{Enter}");
     await user.click(screen.getByRole("button", { name: "Next card" }));
     await user.type(await screen.findByRole("textbox"), "stale{Enter}");
-    expect(screen.getByRole("button", { name: "Grading…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Next card" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Previous card" }));
     await act(async () => finish({ correct: false, score: 0 }));
     expect(screen.getByText("1 / 2")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Next card" }));
-    expect(await screen.findByRole("textbox")).toHaveValue("");
-    expect(screen.queryByText("stale")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByText("stale")).toBeInTheDocument();
   });
 });

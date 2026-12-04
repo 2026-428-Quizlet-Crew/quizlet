@@ -30,6 +30,8 @@ export type CardTypeDefinition<
     where: string,
     errors: string[],
   ): FlashcardDto<Q, A> | null;
+  /** Starts loading whatever `grade` needs (e.g. a model) before the first answer. */
+  prepareGrading?(): Promise<void>;
   migrate?(
     data: FlashcardDto,
     fromVersion: string,

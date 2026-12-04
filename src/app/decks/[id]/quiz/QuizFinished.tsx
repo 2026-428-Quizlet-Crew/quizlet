@@ -10,27 +10,22 @@ interface QuizFinishedProps {
 }
 
 const QuizFinished = ({ results, onRestart }: QuizFinishedProps) => {
-  const { definitions, concepts } = results;
+  const { correct, total, points, maxPoints } = results;
+  const percent = maxPoints > 0 ? Math.round((points / maxPoints) * 100) : 0;
 
   return (
     <div className="flex h-72 w-full flex-col items-center justify-center gap-4 rounded-xl border border-slate-200 bg-white p-6 text-center shadow-md">
       <p className="text-2xl font-semibold">You finished the deck!</p>
-      <div className="text-slate-600">
-        <p>
-          Correct: {results.correct} / {results.total}
-        </p>
-        {definitions.total > 0 && (
+      {total > 0 && (
+        <div className="text-slate-600">
           <p>
-            Definitions: {definitions.correct} / {definitions.total} correct
+            Score: {points} / {maxPoints} ({percent}%)
           </p>
-        )}
-        {concepts.averageStars !== null && (
           <p>
-            Concepts: {concepts.averageStars.toFixed(1)} ★ average (
-            {concepts.total} {concepts.total === 1 ? "card" : "cards"})
+            {correct} of {total} {total === 1 ? "card" : "cards"} correct
           </p>
-        )}
-      </div>
+        </div>
+      )}
       <div className="flex gap-2">
         <button
           type="button"
