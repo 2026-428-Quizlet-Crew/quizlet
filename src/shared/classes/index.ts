@@ -51,3 +51,4 @@ export {
 } from "./DeckFile/formats";
 export { DeckInstance } from "@/shared/classes/Deck/DeckInstance";
 export type { DeckDto } from "@/shared/classes/Deck/DeckInstance";
+export { ZipArchive } from "./ZipArchive";
