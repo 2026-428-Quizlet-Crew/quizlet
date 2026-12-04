@@ -12,59 +12,59 @@
 <g id="clust1" class="cluster">
 <title>cluster_src</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M20,-8C20,-8 445.58,-8 445.58,-8 451.58,-8 457.58,-14 457.58,-20 457.58,-20 457.58,-664 457.58,-664 457.58,-670 451.58,-676 445.58,-676 445.58,-676 20,-676 20,-676 14,-676 8,-670 8,-664 8,-664 8,-20 8,-20 8,-14 14,-8 20,-8"/>
-<text xml:space="preserve" text-anchor="middle" x="232.79" y="-663.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">src</text>
+<text xml:space="preserve" text-anchor="middle" x="232.79" y="-663.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">src</text>
 </g>
 <g id="clust2" class="cluster">
 <title>cluster_src/app</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M28,-46C28,-46 437.58,-46 437.58,-46 443.58,-46 449.58,-52 449.58,-58 449.58,-58 449.58,-580 449.58,-580 449.58,-586 443.58,-592 437.58,-592 437.58,-592 28,-592 28,-592 22,-592 16,-586 16,-580 16,-580 16,-58 16,-58 16,-52 22,-46 28,-46"/>
-<text xml:space="preserve" text-anchor="middle" x="232.79" y="-579.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">app</text>
+<text xml:space="preserve" text-anchor="middle" x="232.79" y="-579.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">app</text>
 </g>
 <g id="clust3" class="cluster">
 <title>cluster_src/app/decks</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M36,-115C36,-115 338.05,-115 338.05,-115 344.05,-115 350.05,-121 350.05,-127 350.05,-127 350.05,-527 350.05,-527 350.05,-533 344.05,-539 338.05,-539 338.05,-539 36,-539 36,-539 30,-539 24,-533 24,-527 24,-527 24,-127 24,-127 24,-121 30,-115 36,-115"/>
-<text xml:space="preserve" text-anchor="middle" x="187.02" y="-526.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">decks</text>
+<text xml:space="preserve" text-anchor="middle" x="187.02" y="-526.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">decks</text>
 </g>
 <g id="clust4" class="cluster">
 <title>cluster_src/app/decks/[id]</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M44,-184C44,-184 330.05,-184 330.05,-184 336.05,-184 342.05,-190 342.05,-196 342.05,-196 342.05,-439 342.05,-439 342.05,-445 336.05,-451 330.05,-451 330.05,-451 44,-451 44,-451 38,-451 32,-445 32,-439 32,-439 32,-196 32,-196 32,-190 38,-184 44,-184"/>
-<text xml:space="preserve" text-anchor="middle" x="187.02" y="-438.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">[id]</text>
+<text xml:space="preserve" text-anchor="middle" x="187.02" y="-438.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">[id]</text>
 </g>
 <g id="clust5" class="cluster">
 <title>cluster_src/app/decks/[id]/edit</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M52,-371C52,-371 98,-371 98,-371 104,-371 110,-377 110,-383 110,-383 110,-412 110,-412 110,-418 104,-424 98,-424 98,-424 52,-424 52,-424 46,-424 40,-418 40,-412 40,-412 40,-383 40,-383 40,-377 46,-371 52,-371"/>
-<text xml:space="preserve" text-anchor="middle" x="75" y="-411.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">edit</text>
+<text xml:space="preserve" text-anchor="middle" x="75" y="-411.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">edit</text>
 </g>
 <g id="clust6" class="cluster">
 <title>cluster_src/app/decks/[id]/flashcards</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M52,-192C52,-192 322.05,-192 322.05,-192 328.05,-192 334.05,-198 334.05,-204 334.05,-204 334.05,-233 334.05,-233 334.05,-239 328.05,-245 322.05,-245 322.05,-245 52,-245 52,-245 46,-245 40,-239 40,-233 40,-233 40,-204 40,-204 40,-198 46,-192 52,-192"/>
-<text xml:space="preserve" text-anchor="middle" x="187.02" y="-232.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">flashcards</text>
+<text xml:space="preserve" text-anchor="middle" x="187.02" y="-232.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">flashcards</text>
 </g>
 <g id="clust7" class="cluster">
 <title>cluster_src/app/decks/[id]/quiz</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M52,-279C52,-279 309.29,-279 309.29,-279 315.29,-279 321.29,-285 321.29,-291 321.29,-291 321.29,-351 321.29,-351 321.29,-357 315.29,-363 309.29,-363 309.29,-363 52,-363 52,-363 46,-363 40,-357 40,-351 40,-351 40,-291 40,-291 40,-285 46,-279 52,-279"/>
-<text xml:space="preserve" text-anchor="middle" x="180.65" y="-350.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">quiz</text>
+<text xml:space="preserve" text-anchor="middle" x="180.65" y="-350.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">quiz</text>
 </g>
 <g id="clust8" class="cluster">
 <title>cluster_src/app/decks/import</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M52,-123C52,-123 198.01,-123 198.01,-123 204.01,-123 210.01,-129 210.01,-135 210.01,-135 210.01,-164 210.01,-164 210.01,-170 204.01,-176 198.01,-176 198.01,-176 52,-176 52,-176 46,-176 40,-170 40,-164 40,-164 40,-135 40,-135 40,-129 46,-123 52,-123"/>
-<text xml:space="preserve" text-anchor="middle" x="125.01" y="-163.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">import</text>
+<text xml:space="preserve" text-anchor="middle" x="125.01" y="-163.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">import</text>
 </g>
 <g id="clust9" class="cluster">
 <title>cluster_src/app/decks/new</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M52,-459C52,-459 98,-459 98,-459 104,-459 110,-465 110,-471 110,-471 110,-500 110,-500 110,-506 104,-512 98,-512 98,-512 52,-512 52,-512 46,-512 40,-506 40,-500 40,-500 40,-471 40,-471 40,-465 46,-459 52,-459"/>
-<text xml:space="preserve" text-anchor="middle" x="75" y="-499.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">new</text>
+<text xml:space="preserve" text-anchor="middle" x="75" y="-499.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">new</text>
 </g>
 <g id="clust10" class="cluster">
 <title>cluster_src/app/home</title>
 <path fill="#ffffff" stroke="black" stroke-width="2" d="M52,-54C52,-54 429.58,-54 429.58,-54 435.58,-54 441.58,-60 441.58,-66 441.58,-66 441.58,-95 441.58,-95 441.58,-101 435.58,-107 429.58,-107 429.58,-107 52,-107 52,-107 46,-107 40,-101 40,-95 40,-95 40,-66 40,-66 40,-60 46,-54 52,-54"/>
-<text xml:space="preserve" text-anchor="middle" x="240.79" y="-94.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="9.00">home</text>
+<text xml:space="preserve" text-anchor="middle" x="240.79" y="-94.9" font-family="Helvetica,sans&#45;Serif" font-weight="bold" font-size="9.00">home</text>
 </g>
 <!-- src/app/decks/[id]/DeckGate.tsx -->
 <g id="node1" class="node">
 <title>src/app/decks/[id]/DeckGate.tsx</title>
 <g id="a_node1"><a xlink:href="src/app/decks/[id]/DeckGate.tsx" xlink:title="DeckGate.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M300.77,-271.4C300.77,-271.4 243.29,-271.4 243.29,-271.4 240.16,-271.4 237.02,-268.27 237.02,-265.13 237.02,-265.13 237.02,-258.87 237.02,-258.87 237.02,-255.73 240.16,-252.6 243.29,-252.6 243.29,-252.6 300.77,-252.6 300.77,-252.6 303.91,-252.6 307.04,-255.73 307.04,-258.87 307.04,-258.87 307.04,-265.13 307.04,-265.13 307.04,-268.27 303.91,-271.4 300.77,-271.4"/>
-<text xml:space="preserve" text-anchor="start" x="245.02" y="-258.4" font-family="Helvetica,sans-Serif" font-size="9.00">DeckGate.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="245.02" y="-258.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">DeckGate.tsx</text>
 </a>
 </g>
 </g>
@@ -76,7 +76,7 @@
 <polyline fill="none" stroke="#4f9e63" points="420.72,-36.31 368.81,-36.31"/>
 <polyline fill="none" stroke="#4f9e63" points="420.72,-36.31 420.72,-19.6"/>
 <polyline fill="none" stroke="#4f9e63" points="420.72,-36.31 422.81,-38.4"/>
-<text xml:space="preserve" text-anchor="start" x="383.8" y="-25.4" font-family="Helvetica,sans-Serif" font-size="9.00">hooks</text>
+<text xml:space="preserve" text-anchor="start" x="383.8" y="-25.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">hooks</text>
 </a>
 </g>
 </g>
@@ -91,7 +91,7 @@
 <title>src/app/decks/[id]/edit/page.tsx</title>
 <g id="a_node3"><a xlink:href="src/app/decks/[id]/edit/page.tsx" xlink:title="page.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M95.73,-397.4C95.73,-397.4 54.27,-397.4 54.27,-397.4 51.13,-397.4 48,-394.27 48,-391.13 48,-391.13 48,-384.87 48,-384.87 48,-381.73 51.13,-378.6 54.27,-378.6 54.27,-378.6 95.73,-378.6 95.73,-378.6 98.87,-378.6 102,-381.73 102,-384.87 102,-384.87 102,-391.13 102,-391.13 102,-394.27 98.87,-397.4 95.73,-397.4"/>
-<text xml:space="preserve" text-anchor="start" x="57.99" y="-384.4" font-family="Helvetica,sans-Serif" font-size="9.00">page.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="57.99" y="-384.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">page.tsx</text>
 </a>
 </g>
 </g>
@@ -103,7 +103,7 @@
 <polyline fill="none" stroke="#4f86c6" points="426.24,-616.31 363.3,-616.31"/>
 <polyline fill="none" stroke="#4f86c6" points="426.24,-616.31 426.24,-599.6"/>
 <polyline fill="none" stroke="#4f86c6" points="426.24,-616.31 428.33,-618.4"/>
-<text xml:space="preserve" text-anchor="start" x="371.3" y="-605.4" font-family="Helvetica,sans-Serif" font-size="9.00">components</text>
+<text xml:space="preserve" text-anchor="start" x="371.3" y="-605.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">components</text>
 </a>
 </g>
 </g>
@@ -118,7 +118,7 @@
 <title>src/app/decks/[id]/flashcards/FlashcardsFinished.tsx</title>
 <g id="a_node5"><a xlink:href="src/app/decks/[id]/flashcards/FlashcardsFinished.tsx" xlink:title="FlashcardsFinished.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M319.78,-218.4C319.78,-218.4 224.28,-218.4 224.28,-218.4 221.15,-218.4 218.01,-215.27 218.01,-212.13 218.01,-212.13 218.01,-205.87 218.01,-205.87 218.01,-202.73 221.15,-199.6 224.28,-199.6 224.28,-199.6 319.78,-199.6 319.78,-199.6 322.92,-199.6 326.05,-202.73 326.05,-205.87 326.05,-205.87 326.05,-212.13 326.05,-212.13 326.05,-215.27 322.92,-218.4 319.78,-218.4"/>
-<text xml:space="preserve" text-anchor="start" x="226.01" y="-205.4" font-family="Helvetica,sans-Serif" font-size="9.00">FlashcardsFinished.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="226.01" y="-205.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">FlashcardsFinished.tsx</text>
 </a>
 </g>
 </g>
@@ -133,7 +133,7 @@
 <title>src/app/decks/[id]/flashcards/flashcards.tsx</title>
 <g id="a_node6"><a xlink:href="src/app/decks/[id]/flashcards/flashcards.tsx" xlink:title="flashcards.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M189.25,-218.4C189.25,-218.4 130.76,-218.4 130.76,-218.4 127.63,-218.4 124.5,-215.27 124.5,-212.13 124.5,-212.13 124.5,-205.87 124.5,-205.87 124.5,-202.73 127.63,-199.6 130.76,-199.6 130.76,-199.6 189.25,-199.6 189.25,-199.6 192.38,-199.6 195.52,-202.73 195.52,-205.87 195.52,-205.87 195.52,-212.13 195.52,-212.13 195.52,-215.27 192.38,-218.4 189.25,-218.4"/>
-<text xml:space="preserve" text-anchor="start" x="132.5" y="-205.4" font-family="Helvetica,sans-Serif" font-size="9.00">flashcards.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="132.5" y="-205.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">flashcards.tsx</text>
 </a>
 </g>
 </g>
@@ -166,7 +166,7 @@
 <title>src/app/decks/[id]/flashcards/page.tsx</title>
 <g id="a_node7"><a xlink:href="src/app/decks/[id]/flashcards/page.tsx" xlink:title="page.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M95.73,-218.4C95.73,-218.4 54.27,-218.4 54.27,-218.4 51.13,-218.4 48,-215.27 48,-212.13 48,-212.13 48,-205.87 48,-205.87 48,-202.73 51.13,-199.6 54.27,-199.6 54.27,-199.6 95.73,-199.6 95.73,-199.6 98.87,-199.6 102,-202.73 102,-205.87 102,-205.87 102,-212.13 102,-212.13 102,-215.27 98.87,-218.4 95.73,-218.4"/>
-<text xml:space="preserve" text-anchor="start" x="57.99" y="-205.4" font-family="Helvetica,sans-Serif" font-size="9.00">page.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="57.99" y="-205.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">page.tsx</text>
 </a>
 </g>
 </g>
@@ -187,7 +187,7 @@
 <title>src/app/decks/[id]/quiz/MissedCards.tsx</title>
 <g id="a_node8"><a xlink:href="src/app/decks/[id]/quiz/MissedCards.tsx" xlink:title="MissedCards.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M307.02,-336.4C307.02,-336.4 237.04,-336.4 237.04,-336.4 233.91,-336.4 230.77,-333.27 230.77,-330.13 230.77,-330.13 230.77,-323.87 230.77,-323.87 230.77,-320.73 233.91,-317.6 237.04,-317.6 237.04,-317.6 307.02,-317.6 307.02,-317.6 310.16,-317.6 313.29,-320.73 313.29,-323.87 313.29,-323.87 313.29,-330.13 313.29,-330.13 313.29,-333.27 310.16,-336.4 307.02,-336.4"/>
-<text xml:space="preserve" text-anchor="start" x="238.77" y="-323.4" font-family="Helvetica,sans-Serif" font-size="9.00">MissedCards.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="238.77" y="-323.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">MissedCards.tsx</text>
 </a>
 </g>
 </g>
@@ -196,7 +196,7 @@
 <title>src/app/decks/[id]/quiz/QuizFinished.tsx</title>
 <g id="a_node9"><a xlink:href="src/app/decks/[id]/quiz/QuizFinished.tsx" xlink:title="QuizFinished.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M307.03,-305.4C307.03,-305.4 237.04,-305.4 237.04,-305.4 233.9,-305.4 230.77,-302.27 230.77,-299.13 230.77,-299.13 230.77,-292.87 230.77,-292.87 230.77,-289.73 233.9,-286.6 237.04,-286.6 237.04,-286.6 307.03,-286.6 307.03,-286.6 310.16,-286.6 313.29,-289.73 313.29,-292.87 313.29,-292.87 313.29,-299.13 313.29,-299.13 313.29,-302.27 310.16,-305.4 307.03,-305.4"/>
-<text xml:space="preserve" text-anchor="start" x="238.77" y="-292.4" font-family="Helvetica,sans-Serif" font-size="9.00">QuizFinished.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="238.77" y="-292.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">QuizFinished.tsx</text>
 </a>
 </g>
 </g>
@@ -211,7 +211,7 @@
 <title>src/app/decks/[id]/quiz/page.tsx</title>
 <g id="a_node10"><a xlink:href="src/app/decks/[id]/quiz/page.tsx" xlink:title="page.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M95.73,-328.4C95.73,-328.4 54.27,-328.4 54.27,-328.4 51.13,-328.4 48,-325.27 48,-322.13 48,-322.13 48,-315.87 48,-315.87 48,-312.73 51.13,-309.6 54.27,-309.6 54.27,-309.6 95.73,-309.6 95.73,-309.6 98.87,-309.6 102,-312.73 102,-315.87 102,-315.87 102,-322.13 102,-322.13 102,-325.27 98.87,-328.4 95.73,-328.4"/>
-<text xml:space="preserve" text-anchor="start" x="57.99" y="-315.4" font-family="Helvetica,sans-Serif" font-size="9.00">page.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="57.99" y="-315.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">page.tsx</text>
 </a>
 </g>
 </g>
@@ -226,7 +226,7 @@
 <title>src/app/decks/[id]/quiz/quiz.tsx</title>
 <g id="a_node11"><a xlink:href="src/app/decks/[id]/quiz/quiz.tsx" xlink:title="quiz.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M180.74,-320.4C180.74,-320.4 139.27,-320.4 139.27,-320.4 136.14,-320.4 133.01,-317.27 133.01,-314.13 133.01,-314.13 133.01,-307.87 133.01,-307.87 133.01,-304.73 136.14,-301.6 139.27,-301.6 139.27,-301.6 180.74,-301.6 180.74,-301.6 183.87,-301.6 187.01,-304.73 187.01,-307.87 187.01,-307.87 187.01,-314.13 187.01,-314.13 187.01,-317.27 183.87,-320.4 180.74,-320.4"/>
-<text xml:space="preserve" text-anchor="start" x="144.75" y="-307.4" font-family="Helvetica,sans-Serif" font-size="9.00">quiz.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="144.75" y="-307.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">quiz.tsx</text>
 </a>
 </g>
 </g>
@@ -271,7 +271,7 @@
 <title>src/app/decks/import/DeckImporter.tsx</title>
 <g id="a_node12"><a xlink:href="src/app/decks/import/DeckImporter.tsx" xlink:title="DeckImporter.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M195.75,-149.4C195.75,-149.4 124.27,-149.4 124.27,-149.4 121.13,-149.4 118,-146.27 118,-143.13 118,-143.13 118,-136.87 118,-136.87 118,-133.73 121.13,-130.6 124.27,-130.6 124.27,-130.6 195.75,-130.6 195.75,-130.6 198.88,-130.6 202.01,-133.73 202.01,-136.87 202.01,-136.87 202.01,-143.13 202.01,-143.13 202.01,-146.27 198.88,-149.4 195.75,-149.4"/>
-<text xml:space="preserve" text-anchor="start" x="126" y="-136.4" font-family="Helvetica,sans-Serif" font-size="9.00">DeckImporter.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="126" y="-136.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">DeckImporter.tsx</text>
 </a>
 </g>
 </g>
@@ -292,7 +292,7 @@
 <title>src/app/decks/import/page.tsx</title>
 <g id="a_node13"><a xlink:href="src/app/decks/import/page.tsx" xlink:title="page.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M95.73,-149.4C95.73,-149.4 54.27,-149.4 54.27,-149.4 51.13,-149.4 48,-146.27 48,-143.13 48,-143.13 48,-136.87 48,-136.87 48,-133.73 51.13,-130.6 54.27,-130.6 54.27,-130.6 95.73,-130.6 95.73,-130.6 98.87,-130.6 102,-133.73 102,-136.87 102,-136.87 102,-143.13 102,-143.13 102,-146.27 98.87,-149.4 95.73,-149.4"/>
-<text xml:space="preserve" text-anchor="start" x="57.99" y="-136.4" font-family="Helvetica,sans-Serif" font-size="9.00">page.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="57.99" y="-136.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">page.tsx</text>
 </a>
 </g>
 </g>
@@ -313,7 +313,7 @@
 <title>src/app/decks/new/page.tsx</title>
 <g id="a_node14"><a xlink:href="src/app/decks/new/page.tsx" xlink:title="page.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M95.73,-485.4C95.73,-485.4 54.27,-485.4 54.27,-485.4 51.13,-485.4 48,-482.27 48,-479.13 48,-479.13 48,-472.87 48,-472.87 48,-469.73 51.13,-466.6 54.27,-466.6 54.27,-466.6 95.73,-466.6 95.73,-466.6 98.87,-466.6 102,-469.73 102,-472.87 102,-472.87 102,-479.13 102,-479.13 102,-482.27 98.87,-485.4 95.73,-485.4"/>
-<text xml:space="preserve" text-anchor="start" x="57.99" y="-472.4" font-family="Helvetica,sans-Serif" font-size="9.00">page.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="57.99" y="-472.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">page.tsx</text>
 </a>
 </g>
 </g>
@@ -328,7 +328,7 @@
 <title>src/app/globals.css</title>
 <g id="a_node15"><a xlink:href="src/app/globals.css" xlink:title="globals.css">
 <path fill="#d9d0f2" stroke="#8068c0" d="M184,-565.4C184,-565.4 136.01,-565.4 136.01,-565.4 132.88,-565.4 129.75,-562.27 129.75,-559.13 129.75,-559.13 129.75,-552.87 129.75,-552.87 129.75,-549.73 132.88,-546.6 136.01,-546.6 136.01,-546.6 184,-546.6 184,-546.6 187.13,-546.6 190.27,-549.73 190.27,-552.87 190.27,-552.87 190.27,-559.13 190.27,-559.13 190.27,-562.27 187.13,-565.4 184,-565.4"/>
-<text xml:space="preserve" text-anchor="start" x="137.75" y="-552.4" font-family="Helvetica,sans-Serif" font-size="9.00">globals.css</text>
+<text xml:space="preserve" text-anchor="start" x="137.75" y="-552.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">globals.css</text>
 </a>
 </g>
 </g>
@@ -337,7 +337,7 @@
 <title>src/app/home/DeckList.tsx</title>
 <g id="a_node16"><a xlink:href="src/app/home/DeckList.tsx" xlink:title="DeckList.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M298.02,-80.4C298.02,-80.4 246.04,-80.4 246.04,-80.4 242.91,-80.4 239.78,-77.27 239.78,-74.13 239.78,-74.13 239.78,-67.87 239.78,-67.87 239.78,-64.73 242.91,-61.6 246.04,-61.6 246.04,-61.6 298.02,-61.6 298.02,-61.6 301.15,-61.6 304.29,-64.73 304.29,-67.87 304.29,-67.87 304.29,-74.13 304.29,-74.13 304.29,-77.27 301.15,-80.4 298.02,-80.4"/>
-<text xml:space="preserve" text-anchor="start" x="247.78" y="-67.4" font-family="Helvetica,sans-Serif" font-size="9.00">DeckList.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="247.78" y="-67.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">DeckList.tsx</text>
 </a>
 </g>
 </g>
@@ -358,7 +358,7 @@
 <title>src/app/home/StudyMenu.tsx</title>
 <g id="a_node17"><a xlink:href="src/app/home/StudyMenu.tsx" xlink:title="StudyMenu.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M427.31,-80.4C427.31,-80.4 364.32,-80.4 364.32,-80.4 361.18,-80.4 358.05,-77.27 358.05,-74.13 358.05,-74.13 358.05,-67.87 358.05,-67.87 358.05,-64.73 361.18,-61.6 364.32,-61.6 364.32,-61.6 427.31,-61.6 427.31,-61.6 430.44,-61.6 433.58,-64.73 433.58,-67.87 433.58,-67.87 433.58,-74.13 433.58,-74.13 433.58,-77.27 430.44,-80.4 427.31,-80.4"/>
-<text xml:space="preserve" text-anchor="start" x="366.05" y="-67.4" font-family="Helvetica,sans-Serif" font-size="9.00">StudyMenu.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="366.05" y="-67.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">StudyMenu.tsx</text>
 </a>
 </g>
 </g>
@@ -379,7 +379,7 @@
 <title>src/app/home/home.tsx</title>
 <g id="a_node18"><a xlink:href="src/app/home/home.tsx" xlink:title="home.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M180.74,-80.4C180.74,-80.4 139.27,-80.4 139.27,-80.4 136.14,-80.4 133.01,-77.27 133.01,-74.13 133.01,-74.13 133.01,-67.87 133.01,-67.87 133.01,-64.73 136.14,-61.6 139.27,-61.6 139.27,-61.6 180.74,-61.6 180.74,-61.6 183.87,-61.6 187.01,-64.73 187.01,-67.87 187.01,-67.87 187.01,-74.13 187.01,-74.13 187.01,-77.27 183.87,-80.4 180.74,-80.4"/>
-<text xml:space="preserve" text-anchor="start" x="141.75" y="-67.4" font-family="Helvetica,sans-Serif" font-size="9.00">home.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="141.75" y="-67.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">home.tsx</text>
 </a>
 </g>
 </g>
@@ -394,7 +394,7 @@
 <title>src/app/home/page.tsx</title>
 <g id="a_node19"><a xlink:href="src/app/home/page.tsx" xlink:title="page.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M95.73,-80.4C95.73,-80.4 54.27,-80.4 54.27,-80.4 51.13,-80.4 48,-77.27 48,-74.13 48,-74.13 48,-67.87 48,-67.87 48,-64.73 51.13,-61.6 54.27,-61.6 54.27,-61.6 95.73,-61.6 95.73,-61.6 98.87,-61.6 102,-64.73 102,-67.87 102,-67.87 102,-74.13 102,-74.13 102,-77.27 98.87,-80.4 95.73,-80.4"/>
-<text xml:space="preserve" text-anchor="start" x="57.99" y="-67.4" font-family="Helvetica,sans-Serif" font-size="9.00">page.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="57.99" y="-67.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">page.tsx</text>
 </a>
 </g>
 </g>
@@ -415,7 +415,7 @@
 <title>src/app/layout.tsx</title>
 <g id="a_node20"><a xlink:href="src/app/layout.tsx" xlink:title="layout.tsx">
 <path fill="#d9d0f2" stroke="#8068c0" d="M95.74,-565.4C95.74,-565.4 54.26,-565.4 54.26,-565.4 51.12,-565.4 47.99,-562.27 47.99,-559.13 47.99,-559.13 47.99,-552.87 47.99,-552.87 47.99,-549.73 51.12,-546.6 54.26,-546.6 54.26,-546.6 95.74,-546.6 95.74,-546.6 98.88,-546.6 102.01,-549.73 102.01,-552.87 102.01,-552.87 102.01,-559.13 102.01,-559.13 102.01,-562.27 98.88,-565.4 95.74,-565.4"/>
-<text xml:space="preserve" text-anchor="start" x="55.99" y="-552.4" font-family="Helvetica,sans-Serif" font-size="9.00">layout.tsx</text>
+<text xml:space="preserve" text-anchor="start" x="55.99" y="-552.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">layout.tsx</text>
 </a>
 </g>
 </g>

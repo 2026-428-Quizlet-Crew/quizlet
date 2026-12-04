@@ -2,16 +2,20 @@ import type { FlashcardDto } from "@/shared/types/Card/FlashcardDto";
 import { newId } from "../../types/UUID";
 import type { DeckPlacement } from "./DeckFileFormat";
 import { cardTypes } from "@/shared/classes/Cards/CardTypes";
+import { upgradeIfLegacy } from "@/shared/classes/Cards/legacyCard";
 import { DeckDto } from "@/shared/classes/Deck/DeckInstance";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const validateCard = (
-  value: unknown,
+  input: unknown,
   where: string,
   errors: string[],
 ): FlashcardDto | null => {
+  // 0. files exported before the card-type registry use the old card shape
+  const value = upgradeIfLegacy(input);
+
   // 1. determine that we have been given an object of some sort
   if (!isRecord(value)) {
     errors.push(`${where} is not an object.`);
@@ -23,7 +27,7 @@ const validateCard = (
   try {
     type = String(value.cardType);
     if (!(type in cardTypes)) {
-      errors.push(`${where} has an unknown type "${String(value.type)}".`);
+      errors.push(`${where} has an unknown type "${type}".`);
       return null;
     }
   } catch {

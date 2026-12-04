@@ -20,13 +20,18 @@ export {
   type MissedCard,
   type QuizResults,
 } from "./Quiz/QuizAttempt";
-export { CARD_GRADERS, CardGrader } from "./Quiz/CardGrader";
 export {
-  STAR_RATINGS,
   type CardResponse,
-  type Grade,
-  type StarRating,
-} from "./Quiz/Grade";
+  maxPointsOf,
+  pointsOf,
+  withCorrect,
+  withScore,
+} from "./Quiz/CardResponse";
+export { cardTypes } from "./Cards/CardTypes";
+export { DEFAULT_RENDER_CONTEXT } from "./Cards/renderContext";
+export type { Flashcard } from "@/shared/types/Card/Flashcard";
+export type { FlashcardDto } from "@/shared/types/Card/FlashcardDto";
+export type { GradeResult } from "@/shared/types/Card/GradeResult";
 export {
   DeckFileFormat,
   EXCLUDED_DECK_FIELDS,

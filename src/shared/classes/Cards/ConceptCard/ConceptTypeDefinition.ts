@@ -1,4 +1,5 @@
 import type { CardTypeDefinition } from "@/shared/types/Card/CardTypeDefinition";
+import { loadConceptModel } from "@/shared/grading/conceptModel";
 import { ConceptFlashcard } from "./ConceptFlashcard";
 
 export const ConceptTypeDefinition: CardTypeDefinition<string, string, string> =
@@ -11,4 +12,7 @@ export const ConceptTypeDefinition: CardTypeDefinition<string, string, string> =
     version: ConceptFlashcard.version,
     createEmpty: ConceptFlashcard.createEmpty,
     fromDto: ConceptFlashcard.fromDto,
+    prepareGrading: async () => {
+      await loadConceptModel();
+    },
   };

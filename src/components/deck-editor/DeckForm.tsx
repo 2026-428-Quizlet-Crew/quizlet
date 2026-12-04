@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type FlashcardDto, DeckInstance } from "@/shared/classes";
 import CardEditor from "./CardEditor";
 import { DeckDraft, emptyCardDto } from "./DeckDraft";
@@ -38,8 +38,22 @@ const DeckForm = ({ existing }: DeckFormProps) => {
   const removeCard = (index: number) =>
     setDraft((d) => ({ ...d, cards: d.cards.toSpliced(index, 1) }));
 
-  const addCard = () =>
-    setDraft((d) => ({ ...d, cards: [...d.cards, emptyCardDto()] }));
+  const addCard = async () => {
+    const card = await emptyCardDto();
+    setDraft((d) => ({ ...d, cards: [...d.cards, card] }));
+  };
+
+  // A new deck starts with one blank card. Blank cards come from the card
+  // type, which builds them asynchronously. The ref stops Strict Mode's second
+  // effect run from adding another.
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (existing || seeded.current) return;
+    seeded.current = true;
+    emptyCardDto().then((card) =>
+      setDraft((d) => (d.cards.length > 0 ? d : { ...d, cards: [card] })),
+    );
+  }, [existing]);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -52,8 +66,8 @@ const DeckForm = ({ existing }: DeckFormProps) => {
     }
   };
 
-  const save = (storage: StorageLocation) => {
-    const problems = DeckDraft.validate(draft);
+  const save = async (storage: StorageLocation) => {
+    const problems = await DeckDraft.validate(draft);
     setErrors(problems);
     if (problems.length > 0) return;
 

@@ -47,3 +47,6 @@ next-env.d.ts
 
 # AI
 .claude/
+
+# onnxruntime-web wasm, copied from node_modules by scripts/copy-ort.mjs
+/public/ort/

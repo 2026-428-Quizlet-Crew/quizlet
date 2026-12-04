@@ -2,6 +2,7 @@ import { newId, UUID } from "@/shared/types/UUID";
 import type { StorageLocation } from "@/shared/types/StorageLocation";
 import { Flashcard } from "@/shared/types/Card/Flashcard";
 import { cardTypes } from "@/shared/classes/Cards/CardTypes";
+import { upgradeIfLegacy } from "@/shared/classes/Cards/legacyCard";
 import { Deck, DeckChanges } from "@/shared/classes/Deck/Deck";
 import type { FlashcardDto } from "@/shared/types/Card/FlashcardDto";
 
@@ -42,8 +43,15 @@ export class DeckInstance implements Deck {
   static fromDto(dto: DeckDto): DeckInstance {
     return new DeckInstance({
       ...dto,
-      cards: dto.cards.map((card) => {
-        return cardTypes[card.cardType].fromDto(card);
+      cards: dto.cards.map((stored) => {
+        const card = upgradeIfLegacy(stored);
+        const type = cardTypes[card.cardType];
+        if (!type) {
+          throw new Error(
+            `Deck "${dto.name}" has a card of unknown type "${String(card.cardType)}"`,
+          );
+        }
+        return type.fromDto(card);
       }),
     });
   }

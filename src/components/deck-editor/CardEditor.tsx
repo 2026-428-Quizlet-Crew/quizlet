@@ -1,12 +1,11 @@
 "use client";
 
+import { useMemo } from "react";
 import {
-  CARD_TYPE_INFO,
-  CARD_TYPES,
+  cardTypes,
+  DEFAULT_RENDER_CONTEXT as ctx,
   type FlashcardDto,
-  type CardType,
 } from "@/shared/classes";
-import ContentEditor from "./ContentEditor";
 
 interface CardEditorProps {
   index: number;
@@ -16,6 +15,15 @@ interface CardEditorProps {
 }
 
 const CardEditor = ({ index, card, onChange, onRemove }: CardEditorProps) => {
+  const definition = cardTypes[card.cardType];
+  const flashcard = useMemo(() => definition.fromDto(card), [definition, card]);
+
+  // Switching type starts a blank card of that type, keeping its id.
+  const changeType = async (type: string) => {
+    const blank = await cardTypes[type].createEmpty();
+    onChange({ ...blank, id: card.id });
+  };
+
   return (
     <li className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -25,16 +33,14 @@ const CardEditor = ({ index, card, onChange, onRemove }: CardEditorProps) => {
         <div className="flex items-center gap-2">
           <select
             aria-label={`Card ${index + 1} type`}
-            title={CARD_TYPE_INFO[card.type].description}
+            title={definition.description}
             className="rounded border border-slate-300 bg-white px-2 py-1 text-sm"
-            value={card.type}
-            onChange={(e) =>
-              onChange({ ...card, type: e.target.value as CardType })
-            }
+            value={card.cardType}
+            onChange={(e) => changeType(e.target.value)}
           >
-            {CARD_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {CARD_TYPE_INFO[type].label}
+            {Object.values(cardTypes).map((type) => (
+              <option key={type.id} value={type.id}>
+                {type.label}
               </option>
             ))}
           </select>
@@ -48,18 +54,7 @@ const CardEditor = ({ index, card, onChange, onRemove }: CardEditorProps) => {
           </button>
         </div>
       </div>
-      <div className="flex flex-col gap-4 sm:flex-row">
-        <ContentEditor
-          label="Question"
-          value={card.question}
-          onChange={(question) => onChange({ ...card, question })}
-        />
-        <ContentEditor
-          label="Answer"
-          value={card.answer}
-          onChange={(answer) => onChange({ ...card, answer })}
-        />
-      </div>
+      {flashcard.renderEdit({ value: card, onChange, ctx })}
     </li>
   );
 };

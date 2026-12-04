@@ -1,23 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { BaseFlashcard, CardType } from "@/shared/classes";
-import { newId } from "@/shared/types/UUID";
+import { ConceptFlashcard } from "@/shared/classes/Cards/ConceptCard/ConceptFlashcard";
 import { QuizCard } from "./QuizCard";
 
-const card = BaseFlashcard.fromDto({
-  id: newId(),
-  question: { format: "plain", source: "Powerhouse of the cell" },
-  answer: { format: "plain", source: "Mitochondria" },
-  type: CardType.Definition,
-});
+const card = new ConceptFlashcard(
+  "concept",
+  "Powerhouse of the cell",
+  "Mitochondria",
+);
 
 describe("QuizCard", () => {
   test("submits the typed answer with Enter", async () => {
     const onSubmit = jest.fn();
-    render(<QuizCard card={card} response={null} onSubmit={onSubmit} />);
+    render(<QuizCard card={card} entry={null} onSubmit={onSubmit} />);
 
     await userEvent.type(
-      screen.getByRole("textbox", { name: "Your answer" }),
+      await screen.findByRole("textbox", { name: "Your answer" }),
       "mitochondria{Enter}",
     );
 
@@ -26,27 +24,42 @@ describe("QuizCard", () => {
 
   test("disables Submit until something is typed", async () => {
     const onSubmit = jest.fn();
-    render(<QuizCard card={card} response={null} onSubmit={onSubmit} />);
+    render(<QuizCard card={card} entry={null} onSubmit={onSubmit} />);
     const submit = screen.getByRole("button", { name: "Submit" });
 
     expect(submit).toBeDisabled();
-    await userEvent.type(screen.getByRole("textbox"), "x");
+    await userEvent.type(await screen.findByRole("textbox"), "x");
     expect(submit).toBeEnabled();
     await userEvent.click(submit);
     expect(onSubmit).toHaveBeenCalledWith("x");
   });
 
-  test("shows the correct answer and the given one once answered", () => {
-    render(
+  test("shows the answer while grading, then the card's result", () => {
+    const { rerender } = render(
       <QuizCard
         card={card}
-        response={{ answer: "ribosome", grade: null }}
+        entry={{ response: "ribosome", result: null, overridden: false }}
         onSubmit={jest.fn()}
       />,
     );
 
     expect(screen.getByText("Mitochondria")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Submit" }),
+    ).not.toBeInTheDocument();
+
+    rerender(
+      <QuizCard
+        card={card}
+        entry={{
+          response: "ribosome",
+          result: { score: 1, maxScore: 5, correct: false },
+          overridden: false,
+        }}
+        onSubmit={jest.fn()}
+      />,
+    );
+    expect(screen.getByText("Mitochondria")).toBeInTheDocument();
     expect(screen.getByText("ribosome")).toBeInTheDocument();
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 });

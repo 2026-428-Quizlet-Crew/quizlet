@@ -1,66 +1,88 @@
 "use client";
 
-import { useState } from "react";
-import { CARD_TYPE_INFO, type CardResponse } from "@/shared/classes";
+import { useEffect, useState } from "react";
+import {
+  type CardResponse,
+  cardTypes,
+  DEFAULT_RENDER_CONTEXT as ctx,
+  type Flashcard,
+} from "@/shared/classes";
+import type { Json } from "@/shared/types/Json";
 import { buttonStyles } from "@/components/ui";
 import { FlipCard } from "./FlipCard";
-import { Flashcard } from "@/shared/classes/";
+
 interface QuizCardProps {
   card: Flashcard;
-  response: CardResponse | null;
-  onSubmit: (answer: string) => void;
+  entry: CardResponse | null;
+  onSubmit: (response: Json) => void;
 }
 
-export const QuizCard = ({ card, response, onSubmit }: QuizCardProps) => {
-  const [draft, setDraft] = useState("");
+/**
+ * One quiz card: the card's own input on the front, its result on the back.
+ * Render with `key={card.id}` so each card starts with a fresh draft.
+ */
+export const QuizCard = ({ card, entry, onSubmit }: QuizCardProps) => {
+  const [draft, setDraft] = useState<{ response: Json; complete: boolean }>();
 
-  const front = (
-    <div className="flex w-full flex-col items-center gap-6">
-      {card.question.render()}
-      {!response && (
-        <form
-          className="flex w-full gap-2 text-base"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (draft.trim()) onSubmit(draft.trim());
-          }}
-        >
-          {card.answer.renderInput({
-            value: draft,
-            onChange: setDraft,
-            label: "Your answer",
-          })}
-          <button
-            type="submit"
-            disabled={!draft.trim()}
-            className={buttonStyles.primary}
-          >
-            Submit
-          </button>
-        </form>
-      )}
+  useEffect(() => {
+    let current = true;
+    card.emptyResponse().then((response) => {
+      if (current) setDraft({ response, complete: false });
+    });
+    return () => {
+      current = false;
+    };
+  }, [card]);
+
+  const submit = () => {
+    if (draft?.complete) onSubmit(draft.response);
+  };
+
+  // Once answered, the front drops its input so it can't keep keyboard focus
+  // (and swallow the grading shortcuts) behind the flipped card.
+  const front = entry ? (
+    card.renderStudyFront({ ctx })
+  ) : (
+    <div className="flex w-full flex-col items-center gap-4">
+      {draft &&
+        card.renderQuizFront({
+          response: draft.response,
+          onChange: (response, complete) => setDraft({ response, complete }),
+          onSubmitRequest: submit,
+          ctx,
+        })}
+      <button
+        type="button"
+        disabled={!draft?.complete}
+        onClick={submit}
+        className={buttonStyles.primary}
+      >
+        Submit
+      </button>
     </div>
   );
 
-  const back = (
-    <dl className="grid w-full grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-3 text-left">
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-        Correct
-      </dt>
-      <dd>{card.answer.render()}</dd>
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-        Yours
-      </dt>
-      <dd className="whitespace-pre-wrap">{response?.answer}</dd>
-    </dl>
-  );
+  const back =
+    entry &&
+    (entry.result ? (
+      card.renderQuizBack({
+        response: entry.response,
+        result: entry.result,
+        ctx,
+      })
+    ) : (
+      // No result yet (grading, or it failed): show the answer meanwhile.
+      <div className="flex w-full flex-col items-center gap-2">
+        {card.renderStudyBack({ ctx })}
+      </div>
+    ));
 
   return (
     <FlipCard
-      badge={CARD_TYPE_INFO[card.type].label}
+      badge={cardTypes[card.cardType]?.label ?? card.cardType}
       front={front}
       back={back}
-      revealed={response !== null}
+      revealed={entry !== null}
     />
   );
 };
