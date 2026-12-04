@@ -60,9 +60,9 @@ export class ConceptFlashcard extends Flashcard<string, string, string> {
     return undefined;
   }
 
-  response: Json | undefined;
+  response: string | undefined;
 
-  toDto(): FlashcardDto<Json, Json> {
+  toDto(): FlashcardDto<string, string> {
     return undefined;
   }
 

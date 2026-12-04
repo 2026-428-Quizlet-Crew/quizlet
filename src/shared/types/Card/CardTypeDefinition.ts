@@ -28,7 +28,7 @@ export type CardTypeDefinition<
     data: unknown,
     where: string,
     errors: string[],
-  ): FlashcardDto | null;
+  ): FlashcardDto<Q, A> | null;
   migrate?(
     data: FlashcardDto,
     fromVersion: string,
@@ -39,4 +39,3 @@ export type CardTypeDefinition<
 //   label: string;
 //   description: string;
 // }
-

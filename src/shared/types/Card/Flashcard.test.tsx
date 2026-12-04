@@ -15,19 +15,19 @@ import { newId } from "@/shared/types/UUID";
 // A sample built-in card type, written against the interfaces the way
 // definition and concept will be.
 
-type TrueFalseResponse = boolean | null;
+type TrueFalseResponse = { selected: boolean | null };
 
-class TrueFalseCard extends Flashcard<string, TrueFalseResponse> {
-  toDto(): FlashcardDto<string, TrueFalseResponse> {
+class TrueFalseCard extends Flashcard<string, boolean, TrueFalseResponse> {
+  toDto(): FlashcardDto<string, boolean> {
     return this.data;
   }
-  data: FlashcardDto<string, TrueFalseResponse>;
-  constructor(data: FlashcardDto<string, TrueFalseResponse>) {
+  data: FlashcardDto<string, boolean>;
+  constructor(data: FlashcardDto<string, boolean>) {
     super(data.id, "true-false", data.question, data.answer);
     this.data = data;
   }
 
-  renderEdit({ value, onChange }: EditProps<string, TrueFalseResponse>) {
+  renderEdit({ value, onChange }: EditProps<string, boolean>) {
     return (
       <input
         aria-label="Question"
@@ -49,8 +49,8 @@ class TrueFalseCard extends Flashcard<string, TrueFalseResponse> {
     return [true, false].map((value) => (
       <button
         key={String(value)}
-        aria-pressed={response === value}
-        onClick={() => onChange(value, true)}
+        aria-pressed={response.selected === value}
+        onClick={() => onChange({ selected: value }, true)}
       >
         {value ? "True" : "False"}
       </button>
@@ -62,11 +62,11 @@ class TrueFalseCard extends Flashcard<string, TrueFalseResponse> {
   }
 
   async emptyResponse() {
-    return null;
+    return { selected: null };
   }
 
   async grade(response: TrueFalseResponse) {
-    const correct = response === this.answer;
+    const correct = response.selected === this.answer;
     return { score: correct ? 1 : 0, correct };
   }
 
@@ -94,8 +94,8 @@ const TrueFalseType = {
   fromDto: (data) => new TrueFalseCard(data),
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   validateCardData: (data: unknown, _where: string, _errors: string[]) =>
-    data as FlashcardDto<string, TrueFalseResponse>,
-} satisfies CardTypeDefinition<string, TrueFalseResponse>;
+    data as FlashcardDto<string, boolean>,
+} satisfies CardTypeDefinition<string, boolean, TrueFalseResponse>;
 
 // Runners and the editor only see the default (Json) generics.
 const registry: Record<CardTypeId, CardTypeDefinition> = {
@@ -140,13 +140,14 @@ describe("Flashcard interfaces", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "True" }));
 
-    expect(onChange).toHaveBeenCalledWith(true, true);
+    expect(onChange).toHaveBeenCalledWith({ selected: true }, true);
   });
 
   test("grades the response and shows the result on the back", async () => {
     const card = sampleCard();
-    const result = await card.grade(false);
-    render(<>{card.renderQuizBack({ response: false, result, ctx })}</>);
+    const response: TrueFalseResponse = { selected: false };
+    const result = await card.grade(response);
+    render(<>{card.renderQuizBack({ response, result, ctx })}</>);
 
     expect(result).toEqual({ score: 0, correct: false });
     expect(screen.getByText("Incorrect")).toBeInTheDocument();
@@ -156,5 +157,30 @@ describe("Flashcard interfaces", () => {
     const card = sampleCard();
 
     expect(TrueFalseType.fromDto(card.toDto()).toDto()).toEqual(card.toDto());
+  });
+
+  test("validation, editing and serialization preserve the answer shape independently of the response", async () => {
+    const definition: CardTypeDefinition<string, boolean, TrueFalseResponse> =
+      TrueFalseType;
+    const dto = definition.validateCardData(sampleCard().toDto(), "Card 1", []);
+    if (!dto) throw new Error("Expected valid card data");
+
+    const card = definition.fromDto(dto);
+    const onChange = jest.fn<void, [FlashcardDto<string, boolean>]>();
+    render(<>{card.renderEdit({ value: dto, onChange, ctx })}</>);
+
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Question" }),
+      "?",
+    );
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...dto,
+      question: `${dto.question}?`,
+      answer: true,
+    });
+    await card.grade({ selected: false });
+    const saved: FlashcardDto<string, boolean> = card.toDto();
+    expect(saved).toEqual(dto);
   });
 });

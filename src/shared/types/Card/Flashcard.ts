@@ -33,7 +33,7 @@ export abstract class Flashcard<
     this.answer = answer;
   }
 
-  abstract renderEdit(props: EditProps<Q, R>): ReactNode;
+  abstract renderEdit(props: EditProps<Q, A>): ReactNode;
   abstract renderStudyFront(props: StudyProps): ReactNode;
   abstract renderStudyBack(props: StudyProps): ReactNode;
   abstract renderQuizFront(props: QuizFrontProps<R>): ReactNode;
@@ -45,7 +45,7 @@ export abstract class Flashcard<
   /** Checks to see if user has filled all necessary response fields **/
   abstract validate(): Promise<ValidationIssue[]>;
   /** The card as stored and exported. */
-  abstract toDto(): FlashcardDto<Q, R>;
+  abstract toDto(): FlashcardDto<Q, A>;
 }
 
 // Callbacks in the props below use method syntax on purpose. TypeScript checks
