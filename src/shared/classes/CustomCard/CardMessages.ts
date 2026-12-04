@@ -11,6 +11,7 @@ import type { CardViewState } from "./CardViewState";
  * id.
  */
 export type HostToCard =
+  | { type: "reset" }
   | { type: "render"; state: CardViewState }
   | { type: "createEmpty"; requestId: string }
   | { type: "emptyResponse"; requestId: string }
@@ -33,6 +34,7 @@ export type HostToCard =
  * ignores anything not on this list.
  */
 export type CardToHost =
+  | { type: "output"; payload: Json }
   | { type: "ready"; cardType: CardTypeId; version: string }
   | { type: "result"; requestId: string; ok: true; value: Json }
   | { type: "result"; requestId: string; ok: false; error: string }

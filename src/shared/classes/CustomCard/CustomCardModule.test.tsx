@@ -91,6 +91,8 @@ const createRuntime = (
 
   return async (message: HostToCard): Promise<void> => {
     switch (message.type) {
+      case "reset":
+        return;
       case "render":
         module.unmount?.(root);
         module.render(root, message.state, actionsFor());

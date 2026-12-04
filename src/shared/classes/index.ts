@@ -3,6 +3,10 @@
 export type { CardToHost, HostToCard } from "./CustomCard/CardMessages";
 export type { CardView, CardViewState } from "./CustomCard/CardViewState";
 export type { CustomCardManifest } from "./CustomCard/CustomCardManifest";
+export { CustomCardFrame } from "./CustomCard/CustomCardFrame";
+export { CustomCardTypeDefinition } from "./CustomCard/CustomCardTypeDefinition";
+export { CustomFlashcard } from "./CustomCard/CustomFlashcard";
+export { registerCustomCardType } from "./Cards/CardTypes";
 export type {
   CardActions,
   CustomCardModule,

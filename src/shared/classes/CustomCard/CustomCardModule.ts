@@ -6,8 +6,9 @@ import type { CardViewState } from "./CardViewState";
 
 /**
  * What a custom card type's author writes. It runs inside the iframe, where a
- * small runtime turns host messages into calls on it. Nothing is kept between
- * calls, so each one receives the data it needs.
+ * small runtime turns host messages into calls on it. Each call receives its
+ * data explicitly; lifecycle methods must work without a mounted view. Local
+ * rendering state may persist while the same iframe remains mounted.
  */
 export interface CustomCardModule<
   C extends Json = Json,
