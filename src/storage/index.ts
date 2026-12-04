@@ -3,3 +3,5 @@
 export type { DeckRepository } from "./DeckRepository";
 export { CloudDeckRepository } from "./CloudDeckRepository";
 export { LocalStorageDeckRepository } from "./LocalStorageDeckRepository";
+export { IndexedDbCustomCardRepository } from "./IndexedDbCustomCardRepository";
+export type { CustomCardRepository } from "./CustomCardRepository";

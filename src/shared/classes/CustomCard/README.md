@@ -7,17 +7,34 @@ inside the iframe. React state survives prop updates while that frame remains mo
 The sandbox currently uses the prototype's pinned React 18 and Babel CDN scripts;
 loading it requires access to unpkg.com. Bootstrap errors/timeouts appear with a retry.
 
-## Connecting the uploader
+## Uploading and persistence
 
-Call `registerCustomCardType(manifest, source)` from `Cards/CardTypes` after loading
-the source. It returns a cleanup function that unregisters the type and closes its
-background frame. Registration makes the type available to the existing deck editor,
-study and quiz flows. Persist the manifest/source in the upload layer and register
-installed types before loading saved decks. Registration itself is in memory.
-Existing built-in ids cannot be overwritten.
+Use the Custom Card Manager at `/decks/[id]/manager` to download a working template
+or upload a ZIP. Uploads are additive: the manager keeps multiple archives per deck,
+lists their files, previews text, and exports the selected archive again. File paths
+and binary bytes are stored directly in IndexedDB in this browser.
 
-`manifest.entry` describes the source entry in the future upload package; the host
-currently takes its contents as one script, rather than resolving ZIP files/imports.
+A card package contains exactly one `manifest.json`, either at the root or in a
+folder. Its `entry` names a UTF-8 script relative to that manifest's folder. The
+manifest requires `id`, `version`, `label`, `description`, and `entry`; optional
+`minHeight` must be positive. ZIPs without a manifest are saved as files without
+installing a type. Malformed packages are rejected before saving.
+
+`CustomCardService` registers valid packages after their IndexedDB writes commit,
+and restores installed types before saved decks or editors load. Registration makes
+them available in edit, study, and quiz modes. Storage failures are shown with retry;
+an individual saved package that cannot be installed produces a warning while its
+files remain accessible. Deleting a deck does not uninstall its packages, since other
+decks may use those types.
+
+Only one definition per type id can be installed. Identical packages may be uploaded
+for multiple decks; different source, metadata, or versions under the same id are
+rejected. Built-in ids cannot be overwritten. Upgrades/uninstallation are not yet
+implemented. `registerCustomCardType(manifest, source)` remains the in-memory
+registration API; its cleanup unregisters the type and closes its background frame.
+
+The iframe receives the entry file as one script. Additional files are preserved
+for viewing and export, but relative asset loading and imports are not yet supported.
 
 ## Authoring
 
