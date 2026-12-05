@@ -450,11 +450,47 @@ module.exports = {
             },
             {
               criteria: { source: "^src/service" },
-              attributes: { fillcolor: "#f9d8b8", color: "#d0833a" }, // orange
+              attributes: { fillcolor: "#f9d8b8", color: "#d5843f" }, // orange
             },
             {
               criteria: { source: "^src/storage" },
               attributes: { fillcolor: "#f6cadc", color: "#c4608a" }, // pink
+            },
+            {
+              criteria: { source: "^src/shared/types" },
+              attributes: { fillcolor: "#aaaaaa", color: "#000000" }, // pink
+            },
+            {
+              criteria: { source: "^src/shared/grading" },
+              attributes: { fillcolor: "#c6dcf6", color: "#000000" }, // blue
+            },
+            {
+              criteria: { source: "^src/shared/classes/Cards" },
+              attributes: { fillcolor: "#d9d0f2", color: "#000000" }, // violet
+            },
+            {
+              criteria: { source: "^src/shared/classes/content" },
+              attributes: { fillcolor: "#c7ebce", color: "#000000" }, // green
+            },
+            {
+              criteria: { source: "^src/shared/classes/CustomCard" },
+              attributes: { fillcolor: "#f9d8b8", color: "#000000" }, // orange
+            },
+            {
+              criteria: { source: "^src/shared/classes/Deck/" },
+              attributes: { fillcolor: "#f6cadc", color: "#000000" }, // pink
+            },
+            {
+              criteria: { source: "^src/shared/classes/DeckFile" },
+              attributes: { fillcolor: "#ffffff", color: "#000000" },
+            },
+            {
+              criteria: { source: "^src/shared/classes/Quiz" },
+              attributes: { fillcolor: "#9f8b72", color: "#000000" },
+            },
+            {
+              criteria: { source: "^src/shared/classes/[^/]+" },
+              attributes: { fillcolor: "#d3fff5", color: "#4fffe5" },
             },
           ],
         },

@@ -2,6 +2,10 @@
 # Author: Andrew Cambridge
 # Note: I use verbose syntax for capturing status codes from scripts for the sake of clarity in reading the code
 
+if ! command -v pnpm >/dev/null 2>&1; then
+        echo "pre-push: pnpm not found on PATH. Push from a terminal or see the README on git hooks." >&2
+        exit 1
+fi
 pnpm format:check
 format_status=$?
 if [ "$format_status" -ne 0 ]; then

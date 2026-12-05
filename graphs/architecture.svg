@@ -72,10 +72,10 @@
 <g id="node4" class="node">
 <title>src/service</title>
 <g id="a_node4"><a xlink:href="src/service" xlink:title="service">
-<polygon fill="#f9d8b8" stroke="#d0833a" points="282.03,-41.4 230.12,-41.4 228.03,-39.31 228.03,-22.6 279.94,-22.6 282.03,-24.69 282.03,-41.4"/>
-<polyline fill="none" stroke="#d0833a" points="279.94,-39.31 228.03,-39.31"/>
-<polyline fill="none" stroke="#d0833a" points="279.94,-39.31 279.94,-22.6"/>
-<polyline fill="none" stroke="#d0833a" points="279.94,-39.31 282.03,-41.4"/>
+<polygon fill="#f9d8b8" stroke="#d5843f" points="282.03,-41.4 230.12,-41.4 228.03,-39.31 228.03,-22.6 279.94,-22.6 282.03,-24.69 282.03,-41.4"/>
+<polyline fill="none" stroke="#d5843f" points="279.94,-39.31 228.03,-39.31"/>
+<polyline fill="none" stroke="#d5843f" points="279.94,-39.31 279.94,-22.6"/>
+<polyline fill="none" stroke="#d5843f" points="279.94,-39.31 282.03,-41.4"/>
 <text xml:space="preserve" text-anchor="start" x="240.78" y="-28.4" font-family="Helvetica,sans&#45;Serif" font-size="9.00">service</text>
 </a>
 </g>

@@ -1,50 +1,67 @@
 #!/bin/bash
 set -euo pipefail
+shopt -s nullglob            # empty globs expand to nothing, not the literal pattern
+rm -rf graphs logs
+mkdir -p graphs logs
 
-mkdir -p graphs
-FILTERS=(--config .dependency-cruiser.js --include-only "^src" --exclude "^src/(shared)/|[.]test[.]tsx?$")
+BASE=(--config .dependency-cruiser.js --include-only "^src")
+TESTS='[.]test[.]tsx?$'
+failed=0
+pids=(); labels=()
 
-# 1. High-level architecture: one node per folder directly under src/
-npx depcruise src "${FILTERS[@]}" --output-type archi \
-  | node render-dot.mjs > graphs/architecture.svg
-
-wait_batch() {
-  local failed=0 pid
-
-  for pid in "$@"; do
-    wait "$pid" || failed=1
-  done
-
-  return "$failed"
+# render <label> <focus> <collapse> <exclude>
+render() {
+  local label=$1 focus=$2 collapse=$3 exclude=$4
+  npx depcruise src "${BASE[@]}" --exclude "$exclude" \
+    --focus "$focus" --collapse "$collapse" --output-type dot \
+    2> "logs/$label.err" \
+    | node render-dot.mjs > "graphs/$label.svg" 2>> "logs/$label.err"
 }
 
-# 2. One graph per folder: render up to five folders at once
-pids=()
+drain() {
+  local i
+  for i in "${!pids[@]}"; do
+    wait "${pids[i]}" || { echo "FAILED: ${labels[i]} (see logs/${labels[i]}.err)" >&2; failed=1; }
+  done
+  pids=(); labels=()
+}
+
+launch() {                   # launch <label> <args for render...>
+  local label=$1
+  render "$@" &
+  pids+=("$!"); labels+=("$label")
+  if ((${#pids[@]} >= 5)); then drain; fi
+}
+
+# 1. Architecture
+npx depcruise src "${BASE[@]}" --exclude "src/(shared)/|$TESTS" --output-type archi \
+  | node render-dot.mjs > graphs/architecture.svg || failed=1
+
+# 2. One graph per top-level folder
 for dir in src/*/; do
-  name=$(basename "$dir")
-  [ "$name" = "shared" ] && continue
-
-  (
-    npx depcruise src "${FILTERS[@]}" \
-      --focus "^src/$name/" \
-      --collapse "^src/(?!$name/)[^/]+" \
-      --output-type dot \
-      | node render-dot.mjs > "graphs/folder-$name.svg"
-  ) &
-
-  pids+=("$!")
-
-  if ((${#pids[@]} == 5)); then
-    wait_batch "${pids[@]}"
-    pids=()
-  fi
+  name=$(basename "$dir"); [ "$name" = shared ] && continue
+  launch "folder-$name" "^src/$name/" "^src/(?!$name/)[^/]+" "src/(shared)/|$TESTS"
 done
+drain
 
-# Wait for the final batch if fewer than five jobs remain
-if ((${#pids[@]})); then
-  wait_batch "${pids[@]}"
-fi
+# 3. One graph per shared class
+for dir in src/shared/classes/*/; do
+  name=$(basename "$dir")
+  launch "shared-classes-$name" "^src/shared/classes/$name/" \
+    "^src/(?!shared/)[^/]+|^src/shared/(?!classes/)[^/]+|^src/shared/classes/(?!$name/)[^/]+" "$TESTS"
+done
+drain
 
-# 3. Full implementation: every module under src
-npx depcruise src "${FILTERS[@]}" --output-type dot \
-  | node render-dot.mjs > graphs/full.svg
+# 4. One graph per shared folder
+for dir in src/shared/*/; do
+  name=$(basename "$dir")
+  launch "shared-$name" "^src/shared/$name/" \
+    "^src/(?!shared/)[^/]+|^src/shared/(?!$name/)[^/]+" "$TESTS"
+done
+drain
+
+# 5. Full graph
+npx depcruise src "${BASE[@]}" --exclude "$TESTS" --output-type dot \
+  | node render-dot.mjs > graphs/full.svg || failed=1
+
+exit "$failed"
