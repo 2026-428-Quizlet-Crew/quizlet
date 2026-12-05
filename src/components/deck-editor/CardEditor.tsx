@@ -1,21 +1,30 @@
 "use client";
 
+import { useMemo } from "react";
+import type { FlashcardDto } from "@/shared/types/Card/FlashcardDto";
 import {
-  CARD_TYPE_INFO,
-  CARD_TYPES,
-  type FlashcardDto,
-  type CardType,
-} from "@/shared/classes";
-import ContentEditor from "./ContentEditor";
+  cardTypes,
+  getCardTypeDefinition,
+} from "@/shared/classes/Cards/CardTypes";
+import { cardRenderContext } from "@/components/quiz";
 
 interface CardEditorProps {
   index: number;
   card: FlashcardDto;
   onChange: (card: FlashcardDto) => void;
+  onTypeChange: (type: string) => void;
   onRemove: () => void;
 }
 
-const CardEditor = ({ index, card, onChange, onRemove }: CardEditorProps) => {
+const CardEditor = ({
+  index,
+  card,
+  onChange,
+  onTypeChange,
+  onRemove,
+}: CardEditorProps) => {
+  const definition = getCardTypeDefinition(card.cardType);
+  const instance = useMemo(() => definition.fromDto(card), [definition, card]);
   return (
     <li className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -25,16 +34,14 @@ const CardEditor = ({ index, card, onChange, onRemove }: CardEditorProps) => {
         <div className="flex items-center gap-2">
           <select
             aria-label={`Card ${index + 1} type`}
-            title={CARD_TYPE_INFO[card.type].description}
+            title={definition.description}
             className="rounded border border-slate-300 bg-white px-2 py-1 text-sm"
-            value={card.type}
-            onChange={(e) =>
-              onChange({ ...card, type: e.target.value as CardType })
-            }
+            value={card.cardType}
+            onChange={(event) => onTypeChange(event.target.value)}
           >
-            {CARD_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {CARD_TYPE_INFO[type].label}
+            {Object.values(cardTypes).map((type) => (
+              <option key={type.id} value={type.id}>
+                {type.label}
               </option>
             ))}
           </select>
@@ -48,18 +55,11 @@ const CardEditor = ({ index, card, onChange, onRemove }: CardEditorProps) => {
           </button>
         </div>
       </div>
-      <div className="flex flex-col gap-4 sm:flex-row">
-        <ContentEditor
-          label="Question"
-          value={card.question}
-          onChange={(question) => onChange({ ...card, question })}
-        />
-        <ContentEditor
-          label="Answer"
-          value={card.answer}
-          onChange={(answer) => onChange({ ...card, answer })}
-        />
-      </div>
+      {instance.renderEdit({
+        value: card,
+        onChange,
+        ctx: cardRenderContext(instance),
+      })}
     </li>
   );
 };

@@ -1,5 +1,5 @@
 import { Deck } from "@/shared/classes/Deck/Deck";
-import { Flashcard } from "@/shared/classes/Flashcard/Flashcard";
+import { Flashcard } from "@/shared/types/Card/Flashcard";
 
 /**
  * Immutable state of a run through a deck. Every transition returns a new

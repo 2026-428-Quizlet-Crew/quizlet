@@ -1,0 +1,206 @@
+import {
+  type EditProps,
+  Flashcard,
+  type QuizBackProps,
+  type QuizFrontProps,
+} from "@/shared/types/Card/Flashcard";
+import type {
+  CardTypeId,
+  FlashcardDto,
+} from "@/shared/types/Card/FlashcardDto";
+import type { GradeResult } from "@/shared/types/Card/GradeResult";
+import type { ValidationIssue } from "@/shared/types/Card/ValidationIssue";
+import { newId, type UUID } from "@/shared/types/UUID";
+
+type DefinitionCardDto = FlashcardDto<string, string>;
+
+const contentIssues = (question: string, answer: string): ValidationIssue[] => {
+  const issues: ValidationIssue[] = [];
+  if (!question.trim()) {
+    issues.push({ field: "question", message: "Write a question." });
+  }
+  if (!answer.trim()) {
+    issues.push({ field: "answer", message: "Write an answer." });
+  }
+  return issues;
+};
+
+export class DefinitionFlashcard extends Flashcard<string, string, string> {
+  static readonly typeId = "definition";
+  static readonly version = "1.0";
+
+  constructor(
+    cardType: CardTypeId,
+    question: string,
+    answer: string,
+    id: UUID = newId(),
+    readonly version: string = DefinitionFlashcard.version,
+  ) {
+    super(id, cardType, question, answer);
+  }
+
+  static async createEmpty(): Promise<DefinitionCardDto> {
+    return new DefinitionFlashcard(DefinitionFlashcard.typeId, "", "").toDto();
+  }
+
+  static fromDto(data: DefinitionCardDto): DefinitionFlashcard {
+    return new DefinitionFlashcard(
+      data.cardType,
+      data.question,
+      data.answer,
+      data.id,
+      data.version,
+    );
+  }
+
+  static validateCardData(
+    data: unknown,
+    where: string,
+    errors: string[],
+  ): DefinitionCardDto | null {
+    if (typeof data !== "object" || data === null || Array.isArray(data)) {
+      errors.push(`${where} is not an object.`);
+      return null;
+    }
+
+    const { id, cardType, version, question, answer } = data as Record<
+      string,
+      unknown
+    >;
+    const problems: string[] = [];
+    if (typeof id !== "string" || !id.trim()) problems.push("needs an id.");
+    if (cardType !== DefinitionFlashcard.typeId) {
+      problems.push('must have card type "definition".');
+    }
+    if (version !== DefinitionFlashcard.version) {
+      problems.push(`has an unsupported version "${String(version)}".`);
+    }
+    if (typeof question !== "string" || typeof answer !== "string") {
+      problems.push("needs a text question and answer.");
+    } else {
+      problems.push(
+        ...contentIssues(question, answer).map((issue) => issue.message),
+      );
+    }
+    errors.push(...problems.map((problem) => `${where} ${problem}`));
+    if (
+      problems.length > 0 ||
+      typeof id !== "string" ||
+      cardType !== DefinitionFlashcard.typeId ||
+      version !== DefinitionFlashcard.version ||
+      typeof question !== "string" ||
+      typeof answer !== "string"
+    ) {
+      return null;
+    }
+    return { id, cardType, version, question, answer };
+  }
+
+  async emptyResponse(): Promise<string> {
+    return "";
+  }
+
+  async grade(response: string): Promise<GradeResult> {
+    // Preserve DefinitionGrader's case-insensitive, whitespace-normalized match.
+    const normalize = (text: string): string =>
+      text.trim().replace(/\s+/g, " ").toLowerCase();
+    const correct = normalize(response) === normalize(this.answer);
+    // Match the concept card's current 0–100 scale until GradeResult defines it.
+    return { correct, score: correct ? 100 : 0 };
+  }
+
+  renderEdit({ value, onChange }: EditProps<string, string>) {
+    return (
+      <div className="flex flex-col gap-4 sm:flex-row">
+        {(["question", "answer"] as const).map((field) => (
+          <label key={field} className="flex flex-1 flex-col gap-1">
+            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              {field === "question" ? "Question" : "Answer"}
+            </span>
+            <textarea
+              className="min-h-20 rounded-md border border-slate-300 bg-white p-2 text-sm"
+              value={value[field]}
+              onChange={(event) =>
+                onChange({ ...value, [field]: event.target.value })
+              }
+            />
+          </label>
+        ))}
+      </div>
+    );
+  }
+
+  renderQuizBack({ response, result }: QuizBackProps<string>) {
+    return (
+      <div className="flex w-full flex-col gap-4">
+        <dl className="grid w-full grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-3 text-left">
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            Correct
+          </dt>
+          <dd className="whitespace-pre-wrap">{this.answer}</dd>
+          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            Yours
+          </dt>
+          <dd className="whitespace-pre-wrap">{response}</dd>
+        </dl>
+        {result.feedback && <p>{result.feedback}</p>}
+      </div>
+    );
+  }
+
+  renderQuizFront({
+    response,
+    onChange,
+    onSubmitRequest,
+  }: QuizFrontProps<string>) {
+    return (
+      <div className="flex w-full flex-col items-center gap-6">
+        <p className="whitespace-pre-wrap">{this.question}</p>
+        <input
+          type="text"
+          aria-label="Your answer"
+          autoComplete="off"
+          autoFocus
+          className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-base"
+          value={response}
+          onChange={(event) => {
+            const answer = event.target.value;
+            onChange(answer, answer.trim().length > 0);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              if (response.trim()) onSubmitRequest();
+            }
+          }}
+        />
+      </div>
+    );
+  }
+
+  renderStudyBack() {
+    return <p className="whitespace-pre-wrap">{this.answer}</p>;
+  }
+
+  renderStudyFront() {
+    return <p className="whitespace-pre-wrap">{this.question}</p>;
+  }
+
+  toDto(): FlashcardDto<string, string> {
+    return {
+      id: this.id,
+      cardType: this.cardType,
+      version: this.version,
+      question: this.question,
+      answer: this.answer,
+    };
+  }
+
+  toJSON(): DefinitionCardDto {
+    return this.toDto();
+  }
+
+  async validate(): Promise<ValidationIssue[]> {
+    return contentIssues(this.question, this.answer);
+  }
+}

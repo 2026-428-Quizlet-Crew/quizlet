@@ -1,3 +1,6 @@
 .next
 node_modules
 pnpm-lock.yaml
+# Generated: model files from scripts/model/export_onnx.py, wasm from scripts/copy-ort.mjs
+public/models
+public/ort

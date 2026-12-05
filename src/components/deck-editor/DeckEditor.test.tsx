@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { BaseDeck } from "@/shared/classes";
+import { DeckInstance } from "@/shared/classes";
 import { StorageLocation } from "@/shared/types/StorageLocation";
 import { useDeck, type DeckState } from "@/hooks/useDeck";
 import DeckEditor from "./DeckEditor";
@@ -21,7 +21,7 @@ jest.mock("./DeckForm", () => ({
 
 const mockedUseDeck = jest.mocked(useDeck);
 
-const deck = BaseDeck.create({
+const deck = DeckInstance.create({
   name: "Biology",
   cards: [],
   belongs_to: null,

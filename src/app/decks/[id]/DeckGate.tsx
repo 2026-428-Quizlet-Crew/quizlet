@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { type BaseDeck } from "@/shared/classes";
+import { type DeckInstance } from "@/shared/classes";
 import { type UUID } from "@/shared/types/UUID";
 import { useDeck } from "@/hooks/useDeck";
 
 interface DeckGateProps {
   deckId: UUID;
   /** Rendered once the deck has loaded and has at least one card. */
-  children: (deck: BaseDeck) => ReactNode;
+  children: (deck: DeckInstance) => ReactNode;
 }
 
 /** Loads a deck to study, showing loading, missing, error and empty states. */

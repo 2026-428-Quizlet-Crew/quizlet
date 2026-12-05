@@ -1,5 +1,5 @@
 import type { User } from "@/shared/types/User";
-import type { BaseDeck } from "@/shared/classes";
+import type { DeckInstance } from "@/shared/classes";
 import type { DeckRepository } from "./DeckRepository";
 import { StorageLocation } from "@/shared/types/StorageLocation";
 
@@ -10,11 +10,11 @@ export class CloudDeckRepository implements DeckRepository {
 
   constructor(private readonly user: User) {}
 
-  async list(): Promise<BaseDeck[]> {
+  async list(): Promise<DeckInstance[]> {
     throw this.notImplemented();
   }
 
-  async get(): Promise<BaseDeck | null> {
+  async get(): Promise<DeckInstance | null> {
     throw this.notImplemented();
   }
 
