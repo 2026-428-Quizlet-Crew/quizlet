@@ -8,7 +8,7 @@
     "prebuild": "node scripts/copy-ort.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . && tsc --noEmit && depcruise . --output-type err-long",
+    "lint": "next typegen && eslint . && tsc --noEmit && depcruise . --output-type err-long",
     "typecheck": "tsc --noEmit",
     "graph": "./dependency-cruiser.sh",
     "format": "prettier --write .",
